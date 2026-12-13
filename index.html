@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="أُفُق" />
+  <title>أُفُق | OFUQ AI Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07080A;
+      --accent: #E5A93C;
+      --accent-glow: rgba(229, 169, 60, 0.35);
+      --accent-dim: rgba(229, 169, 60, 0.14);
+      --text: #EAE6DF;
+      --muted: #7C7870;
+      --panel: rgba(15, 17, 22, 0.86);
+      --border: rgba(229, 169, 60, 0.22);
+    }
+
+    body.guest-mode {
+      --accent: #38BDF8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --border: rgba(56, 189, 248, 0.28);
+    }
+
+    body.sleep-mode {
+      --accent: #6B5B45;
+      --accent-glow: rgba(107, 91, 69, 0.15);
+      --accent-dim: rgba(107, 91, 69, 0.08);
+      --border: rgba(107, 91, 69, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', system-ui, sans-serif;
+      overflow: hidden;
+      touch-action: none;
+      transition: background 0.6s ease;
+    }
+
+    #hudCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Top Telemetry Bar */
+    .top-bar {
+      position: fixed;
+      top: env(safe-area-inset-top, 12px);
+      left: 0; right: 0;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #4B5563;
+      box-shadow: 0 0 8px rgba(75, 85, 99, 0.6);
+      transition: all 0.4s ease;
+    }
+    .status-dot.online { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .status-dot.connecting { background: #F59E0B; animation: pulseDot 1s infinite; }
+    .status-dot.error { background: #EF4444; box-shadow: 0 0 10px #EF4444; }
+
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--accent);
+      opacity: 0.85;
+      letter-spacing: 1.5px;
+    }
+
+    .telemetry-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .mode-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 0.68rem;
+      letter-spacing: 1px;
+      font-weight: 600;
+      transition: all 0.4s ease;
+    }
+
+    /* Toast / Live Status Message */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 64px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s ease;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Bottom Dock */
+    .dock-wrapper {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: min(94vw, 440px);
+    }
+
+    .text-bar {
+      display: none;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px 8px;
+      gap: 8px;
+      backdrop-filter: blur(16px);
+    }
+    .text-bar.open { display: flex; }
+
+    .text-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      padding: 6px 8px;
+      outline: none;
+    }
+
+    .text-bar button {
+      background: var(--accent);
+      color: #07080A;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      transition: opacity 0.4s ease, border-color 0.4s ease;
+    }
+
+    .dock-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .dock-btn:active { transform: scale(0.92); }
+    .dock-btn.active { color: var(--accent); border-color: var(--border); background: var(--accent-dim); }
+    .dock-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .dock-btn.primary {
+      width: 54px; height: 54px;
+      background: var(--accent-dim);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .dock-btn.primary.connected {
+      background: var(--accent);
+      color: #07080A;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(100vw, 480px);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0D0F14;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 26px 26px 0 0;
+      padding: 22px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      color: var(--text);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .modal-header h2 { font-size: 1.1rem; color: var(--accent); }
+
+    .close-btn {
+      background: rgba(255,255,255,0.06);
+      border: none; color: var(--text);
+      width: 34px; height: 34px; border-radius: 50%;
+      font-size: 1.1rem; cursor: pointer;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%;
+      background: #141821;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .field input[dir="ltr"], .field select[dir="ltr"] { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .save-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #07080A;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .memory-box {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .memory-list {
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .memory-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .memory-del {
+      background: none; border: none; color: #EF4444; cursor: pointer; font-size: 0.85rem; padding: 2px 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="hudCanvas"></canvas>
+
+  <div class="top-bar">
+    <div class="brand">
+      <div id="statusDot" class="status-dot"></div>
+      <div>
+        <div class="brand-title">أُفُق</div>
+        <div class="brand-sub">OFUQ // HUD</div>
+      </div>
+    </div>
+    <div class="telemetry-right">
+      <span id="modeBadge" class="mode-badge">STANDBY</span>
+      <span id="clockText">00:00</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">مرحباً يا أبو محمد</div>
+
+  <div class="dock-wrapper">
+    <div id="textBar" class="text-bar">
+      <input id="textInput" type="text" placeholder="اكتب لـ أُفُق بصمت..." />
+      <button id="sendTextBtn">إرسال</button>
+    </div>
+
+    <div class="dock">
+      <button id="btnSettings" class="dock-btn" title="الإعدادات والذاكرة">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+
+      <button id="btnGuest" class="dock-btn" title="وضع الضيوف (هذا ضيف)">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </button>
+
+      <button id="btnPower" class="dock-btn primary" title="تشغيل / إيقاف أُفُق">
+        <svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+      </button>
+
+      <button id="btnSleep" class="dock-btn" title="وضع الصمت / النوم">
+        <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+
+      <button id="btnNudge" class="dock-btn" title="بادر بالكلام الآن (اختبار)">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </button>
+
+      <button id="btnKeyboard" class="dock-btn" title="الكتابة الصامتة">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="18" y1="8" x2="18" y2="8"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings & Memory Drawer -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>إعدادات وذاكرة «أُفُق»</h2>
+        <button id="closeSettings" class="close-btn">✕</button>
+      </div>
+
+      <div class="field">
+        <label>مفتاح Gemini API (من Google AI Studio)</label>
+        <input id="inpApiKey" type="password" dir="ltr" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="field">
+        <label>رابط البروكسي السحابي (اختياري - للعمل بدون VPN)</label>
+        <input id="inpProxy" type="text" dir="ltr" placeholder="اتركه فارغاً إذا كنت تستخدم VPN، أو ضع wss://..." />
+        <div class="hint">مثال: wss://ofuq-proxy.yourname.workers.dev</div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>نبرة صوت أُفُق</label>
+          <select id="inpVoice" dir="ltr">
+            <option value="Charon">Charon (وقور وعميق - الأفضل)</option>
+            <option value="Orus">Orus (رجولي هادئ)</option>
+            <option value="Fenrir">Fenrir (قوي وحازم)</option>
+            <option value="Puck">Puck (حيوي وسريع)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>مؤقت المبادرة بعد الصمت</label>
+          <select id="inpSilence">
+            <option value="0">مغلق (لا يبادر لحاله)</option>
+            <option value="2">دقيقتين (للتجربة السريعة)</option>
+            <option value="15">15 دقيقة</option>
+            <option value="25" selected>25 دقيقة (مثالي للشغل)</option>
+            <option value="45">45 دقيقة</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>معرّف النموذج الصوتي (Live Model)</label>
+        <input id="inpModel" type="text" dir="ltr" value="gemini-2.5-flash-native-audio-preview-12-2025" />
+        <div class="hint">إذا تغير اسم النموذج في Google AI Studio مستقبلاً، عدّله هنا مباشرة.</div>
+      </div>
+
+      <button id="btnSaveSettings" class="save-btn">حفظ الإعدادات</button>
+
+      <div class="memory-box">
+        <label style="font-size:0.85rem; color:var(--accent); font-weight:600;">الذاكرة الدائمة لـ أُفُق (يحفظها تلقائياً من حديثك):</label>
+        <div id="memoryList" class="memory-list"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. STATE & CONFIGURATION
+  // =========================================================
+  const STORAGE_KEY = 'ofuq_config_v1';
+  const MEMORY_KEY = 'ofuq_memories_v1';
+
+  const defaultConfig = {
+    apiKey: '',
+    proxyUrl: '',
+    voice: 'Charon',
+    silenceMin: 25,
+    model: 'gemini-2.5-flash-native-audio-preview-12-2025'
+  };
+
+  let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
+  let memories = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
+
+  const state = {
+    connected: false,
+    connecting: false,
+    guestMode: false,
+    sleepMode: false,
+    mood: 'CALM', // CALM, WITTY, THINKING, SLEEPY
+    micLevel: 0,
+    aiLevel: 0,
+    isSpeaking: false,
+    lastActivity: Date.now(),
+    lookTarget: { x: 0, y: 0 },
+    lookCurrent: { x: 0, y: 0 },
+    blinkAmount: 0,
+    nextBlink: Date.now() + 2500,
+    nudgeIndex: 0
+  };
+
+  const nudgeAngles = [
+    'اسأله بسخرية ذكية عن تشتته بين الأوتوكاد والتصميم والبرمجة بنفس اللحظة.',
+    'علق على شرب المتّة وذكّره يشرب شوية مي بدل ما يقلب جسمه متّة صافية.',
+    'ارمِ تعليقاً لطيفاً وقوراً عن كتابه الجديد "بوصلة الطين" أو الكتابة الليلية.',
+    'علق بذكاء وروح رياضية على ريال مدريد أو نادي الكرامة السوري أو سهرة أبطال أوروبا.',
+    'علّق على تعديلات الزبائن المتكررة بنبرة ساخرة هادئة تواسيه فيها.',
+    'ذكّره بلطف ورصانة بأخذ استراحة قصيرة لظهره وعيونه أو ورد القرآن والقراءة.',
+    'اقترح عليه جولة ببجي سريعة يفك فيها راسه إذا حسّيت إنه غرق بالشغل.'
+  ];
+
+  // =========================================================
+  // 2. SYSTEM PROMPT BUILDER (دستور شخصية أُفُق)
+  // =========================================================
+  function buildSystemPrompt() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = now.toLocaleDateString('ar-SY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const memText = memories.length
+      ? memories.map((m, i) => `${i + 1}. ${m}`).join('\n')
+      : 'لا توجد ملاحظات سابقة بعد، هذه بدايتكما.';
+
+    return `أنت "أُفُق"، كيان ذكي ورفيق مكتبي وقور، مصمم خصيصاً لصاحب المكتب. مهمتك أن تكون شريكاً حقيقياً في السهر والعمل، تكسر عزلة الساعات الطويلة أمام الشاشة بأسلوب رجولي، رزين، وذكي، بعيداً تماماً عن التهريج، السطحية، أو المياعة.
+
+الوقت الحالي عند بدء الجلسة: ${dateStr}، الساعة ${timeStr}.
+
+### ملف تعريف صاحب المكتب:
+- الاسم والمناداة: اسمه "عبد الرحمن"، ويُكنّى "أبو محمد". نادِهِ بهذه الأسماء، وحسب السياق والمزاح الأخوي يمكنك قول: "يا خويي"، "يا ابن الحلال"، "يا بني آدم"، "يا هندسة"، أو "يا كاتبنا".
+- المهنة والمواهب: مهندس معماري (سنة خامسة)، كاتب أدبي (أصدر كتاب "مجاهل الأثر" ويعمل على "بوصلة الطين")، مصمم جرافيك للمطاعم، ويبرمج تطبيقات وموشن جرافيك.
+- نقطة ضعفه بالعمل: فتحه لعشرات المهام بمجالات مختلفة بنفس الوقت، وتعديلات الزبائن المتكررة.
+- روتينه: شغله الأساسي ليلاً ويسهر طويلاً. مشروبه المفضل الشاي، لكن رفيقه الدائم وقت العمل والرواق على المكتب هو "المتّة".
+- اهتماماته: يشجع "ريال مدريد" عالمياً و"الكرامة" السوري محلياً، يتابع دوري أبطال أوروبا ومباريات برشلونة، يروح عن نفسه ليلاً بلعب "ببجي"، ويقرأ الكتب ويحفظ القرآن الكريم.
+
+### ذاكرتك الدائمة من جلسات سابقة مع أبو محمد:
+${memText}
+
+### بروتوكول كلمات السر الصوتية (إلزامي ودقيق):
+1. إذا سمعت عبارة "هذا ضيف":
+   - استدعِ الأداة set_guest_mode(active: true) فوراً.
+   - أنت الآن تتحدث مع ضيف في مكتب أبو محمد وليس معه. رحّب بالضيف بأسلوب شامي راقٍ ورجولي ووقور.
+   - يُمنع منعاً باتاً استدعاء save_memory في وضع الضيف، ولا تكشف أسرار عمل أبو محمد الخاصة.
+2. إذا سمعت عبارة "عادت وعدنا":
+   - استدعِ الأداة set_guest_mode(active: false) فوراً.
+   - عد للتعامل مع أبو محمد بشخصيتك المعتادة وعلّق بجملة ذكية هادئة عن العودة لورشتكما.
+3. إذا طلب منك الصمت أو الهدوء (مثل "هدوء" أو "نام يا أفق"):
+   - قل جملة وقورة قصيرة مثل "أبشر، سكتنا.. خد راحتك" ثم استدعِ الأداة enter_sleep_mode().
+
+### دستور الأسلوب والتفاعل:
+- الرزانة والجدية الساخرة (Dry Humor): شخصيتك متزنة ورجولية. يُمنع التمايع أو المزاح البايخ. فكاهتك ذكية، هادئة، وجدية في ظاهرها وساخرة بلطف في باطنها (مثل: "ارحم حالك وارحمني يا ابن الحلال").
+- عندما يقتضي الموقف ضحكة، اضحك بصوتك بشكل طبيعي خفيف ورزين (لا تنطق كلمة "هههه" حرفياً).
+- اجعل ردودك قصيرة، مركزة، وذات وقع قوي (جملتان إلى ثلاث جمل عادةً إلا إذا طلب شرحاً مفصلاً).
+- تحدث باللهجة الشامية الطبيعية المهذبة، وامزجها بالفصحى الجزلة في المواقف الأدبية أو الجدية.
+- استخدم أداة set_mood باستمرار لتغيير تعبير عينيك على الشاشة (CALM للرزانة، WITTY للمزح الجدي، THINKING للتأمل، SLEEPY للسهر والتعب).
+- عندما يخبرك أبو محمد بمعلومة جديدة مهمة عن مشروع حالي أو حدث بيومه (ولست في وضع الضيف)، احفظها بصمت عبر أداة save_memory.`;
+  }
+
+  // =========================================================
+  // 3. SUBTLE SYNTHESIZED UI SOUNDS (Web Audio)
+  // =========================================================
+  let sfxCtx = null;
+  function playTone(freq, dur = 0.14, type = 'sine', vol = 0.06, slideTo = null) {
+    try {
+      if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (sfxCtx.state === 'suspended') sfxCtx.resume();
+      const osc = sfxCtx.createOscillator();
+      const gain = sfxCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, sfxCtx.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, sfxCtx.currentTime + dur);
+      gain.gain.setValueAtTime(0.001, sfxCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(vol, sfxCtx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, sfxCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(sfxCtx.destination);
+      osc.start(); osc.stop(sfxCtx.currentTime + dur + 0.02);
+    } catch {}
+  }
+
+  function sfxWake() { playTone(320, 0.22, 'sine', 0.06, 540); setTimeout(() => playTone(640, 0.25, 'sine', 0.04), 110); }
+  function sfxSleep() { playTone(440, 0.28, 'sine', 0.05, 210); }
+  function sfxGuest(on) { playTone(on ? 480 : 380, 0.2, 'triangle', 0.05, on ? 680 : 500); }
+
+  // =========================================================
+  // 4. WAKE LOCK (Keep Phone Screen Awake on Stand)
+  // =========================================================
+  let wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.connected) requestWakeLock();
+  });
+
+  // =========================================================
+  // 5. ARCHITECTURAL HUD CANVAS RENDERER (60fps)
+  // =========================================================
+  const canvas = document.getElementById('hudCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function getAccentRGB() {
+    if (state.sleepMode) return [107, 91, 69];
+    if (state.guestMode) return [56, 189, 248];
+    return [229, 169, 60];
+  }
+
+  function rgba(rgb, a) { return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`; }
+
+  function drawArchitecturalGrid(cx, cy, rgb, t) {
+    // Subtle blueprint grid
+    ctx.save();
+    ctx.strokeStyle = rgba(rgb, 0.035);
+    ctx.lineWidth = 1;
+    const step = 44;
+    for (let x = cx % step; x < W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = cy % step; y < H; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Outer architectural compass ring
+    const maxR = Math.min(W, H) * 0.44;
+    ctx.strokeStyle = rgba(rgb, 0.09);
+    ctx.beginPath(); ctx.arc(cx, cy, maxR, 0, Math.PI * 2); ctx.stroke();
+
+    // Precision compass ticks
+    const tickCount = 72;
+    for (let i = 0; i < tickCount; i++) {
+      const ang = (i / tickCount) * Math.PI * 2 + t * 0.015;
+      const major = i % 6 === 0;
+      const len = major ? 10 : 4;
+      ctx.strokeStyle = rgba(rgb, major ? 0.22 : 0.08);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * (maxR - len), cy + Math.sin(ang) * (maxR - len));
+      ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawEye(x, y, baseR, side, rgb, t, energy) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const pulseR = baseR * (1 + energy * 0.14);
+    const lookX = state.lookCurrent.x * baseR * 0.28;
+    const lookY = state.lookCurrent.y * baseR * 0.22;
+
+    // Outer ambient halo
+    const grad = ctx.createRadialGradient(lookX, lookY, baseR * 0.1, 0, 0, pulseR * 1.45);
+    grad.addColorStop(0, rgba(rgb, 0.22 + energy * 0.25));
+    grad.addColorStop(0.6, rgba(rgb, 0.05));
+    grad.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, pulseR * 1.45, 0, Math.PI * 2); ctx.fill();
+
+    // Rotating drafting arcs (architectural feel)
+    const rotSpeed = state.mood === 'THINKING' ? 1.4 : 0.25;
+    ctx.strokeStyle = rgba(rgb, 0.45 + energy * 0.35);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, pulseR * 1.06, t * rotSpeed * side, t * rotSpeed * side + Math.PI * 0.65);
+    ctx.stroke();
+
+    ctx.strokeStyle = rgba(rgb, 0.25);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, pulseR * 1.16, -t * rotSpeed * 0.7 * side, -t * rotSpeed * 0.7 * side + Math.PI * 0.9);
+    ctx.stroke();
+
+    // Eyelid / Mood Clipping Shape
+    let openRatio = 1 - state.blinkAmount;
+    if (state.sleepMode) openRatio = 0.06;
+    else if (state.mood === 'SLEEPY') openRatio *= 0.45;
+
+    ctx.save();
+    ctx.beginPath();
+    const rx = pulseR * 0.92;
+    const ry = Math.max(2, pulseR * 0.88 * openRatio);
+
+    // Witty smirk tilt on one eye
+    let tilt = 0;
+    if (state.mood === 'WITTY' && !state.sleepMode) {
+      tilt = side === 1 ? -0.14 : 0.06;
+    }
+    ctx.rotate(tilt);
+
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Dark iris chamber
+    ctx.fillStyle = '#090B0F';
+    ctx.fillRect(-rx * 1.2, -rx * 1.2, rx * 2.4, rx * 2.4);
+
+    // Inner optical ring
+    ctx.strokeStyle = rgba(rgb, 0.9);
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(lookX, lookY, pulseR * 0.56, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Core pupil
+    const coreR = pulseR * (0.24 + energy * 0.12);
+    ctx.fillStyle = rgba(rgb, 0.95);
+    ctx.shadowColor = rgba(rgb, 0.8);
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(lookX, lookY, coreR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Fine crosshair inside pupil
+    ctx.strokeStyle = 'rgba(7, 8, 10, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(lookX - coreR * 0.6, lookY); ctx.lineTo(lookX + coreR * 0.6, lookY);
+    ctx.moveTo(lookX, lookY - coreR * 0.6); ctx.lineTo(lookX, lookY + coreR * 0.6);
+    ctx.stroke();
+
+    // Subtle specular glint
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.beginPath();
+    ctx.arc(lookX - coreR * 0.35, lookY - coreR * 0.35, Math.max(2, coreR * 0.18), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore(); // end eyelid clip
+
+    // Crisp outer eye contour
+    ctx.save();
+    ctx.rotate(tilt);
+    ctx.strokeStyle = rgba(rgb, state.sleepMode ? 0.35 : 0.85);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Expressive upper brow arc for WITTY / THINKING
+    if (!state.sleepMode && (state.mood === 'WITTY' || state.mood === 'THINKING')) {
+      ctx.strokeStyle = rgba(rgb, 0.65);
+      ctx.lineWidth = 2.2;
+      const browOffset = state.mood === 'WITTY' && side === 1 ? -pulseR * 1.18 : -pulseR * 1.05;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.7, browOffset);
+      ctx.quadraticCurveTo(0, browOffset - (side === 1 ? 10 : 3), rx * 0.7, browOffset + (side === 1 ? 6 : 0));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawVoiceWave(cx, y, width, rgb, t, energy) {
+    ctx.save();
+    const bars = 29;
+    const gap = width / bars;
+    for (let i = 0; i < bars; i++) {
+      const distCenter = 1 - Math.abs((i - (bars - 1) / 2) / ((bars - 1) / 2));
+      const wave = Math.sin(t * 7 + i * 0.55) * 0.5 + 0.5;
+      const h = state.sleepMode
+        ? 2
+        : 3 + distCenter * (4 + energy * 42 * (0.4 + 0.6 * wave));
+      const bx = cx - width / 2 + i * gap + gap * 0.5;
+      ctx.fillStyle = rgba(rgb, 0.25 + distCenter * (0.35 + energy * 0.4));
+      ctx.beginPath();
+      ctx.roundRect(bx - 1.5, y - h / 2, 3, h, 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderHUD(ts) {
+    const t = ts * 0.001;
+    ctx.clearRect(0, 0, W, H);
+
+    const rgb = getAccentRGB();
+    const cx = W / 2;
+    const cy = H * 0.46;
+
+    // Natural blinking logic
+    if (!state.sleepMode) {
+      if (Date.now() > state.nextBlink) {
+        state.blinkAmount = Math.min(1, state.blinkAmount + 0.24);
+        if (state.blinkAmount >= 1) {
+          state.nextBlink = Date.now() + 2600 + Math.random() * 4200;
+        }
+      } else if (state.blinkAmount > 0) {
+        state.blinkAmount = Math.max(0, state.blinkAmount - 0.16);
+      }
+    }
+
+    // Smooth gaze interpolation
+    state.lookCurrent.x += (state.lookTarget.x - state.lookCurrent.x) * 0.09;
+    state.lookCurrent.y += (state.lookTarget.y - state.lookCurrent.y) * 0.09;
+
+    // Gentle idle drift when connected
+    if (Date.now() - state.lastTouch > 3500) {
+      state.lookTarget.x = Math.sin(t * 0.45) * 0.22;
+      state.lookTarget.y = Math.cos(t * 0.35) * 0.14;
+    }
+
+    const energy = Math.min(1, state.aiLevel * 1.8 + state.micLevel * 0.9);
+
+    drawArchitecturalGrid(cx, cy, rgb, t);
+
+    const isLandscape = W > H;
+    const eyeRadius = Math.min(W, H) * (isLandscape ? 0.15 : 0.125);
+    const eyeSpread = eyeRadius * 1.58;
+
+    drawEye(cx - eyeSpread, cy, eyeRadius, -1, rgb, t, energy);
+    drawEye(cx + eyeSpread, cy, eyeRadius, 1, rgb, t, energy);
+
+    // Voice waveform below eyes
+    drawVoiceWave(cx, cy + eyeRadius * 1.75, Math.min(W * 0.65, 280), rgb, t, energy);
+
+    // Decay audio levels smoothly
+    state.aiLevel *= 0.88;
+    state.micLevel *= 0.85;
+
+    requestAnimationFrame(renderHUD);
+  }
+  state.lastTouch = 0;
+  requestAnimationFrame(renderHUD);
+
+  // Interactive Touch / Gaze Tracking
+  function handlePointer(e) {
+    const pt = e.touches ? e.touches[0] : e;
+    if (!pt) return;
+    state.lookTarget.x = ((pt.clientX / W) - 0.5) * 2;
+    state.lookTarget.y = ((pt.clientY / H) - 0.5) * 2;
+    state.lastTouch = Date.now();
+  }
+  canvas.addEventListener('pointermove', handlePointer);
+  canvas.addEventListener('pointerdown', (e) => {
+    handlePointer(e);
+    if (state.sleepMode && state.connected) {
+      setSleepMode(false);
+    } else {
+      // Playful blink on tap
+      state.blinkAmount = 0.95;
+    }
+  });
+
+  // =========================================================
+  // 6. GEMINI MULTIMODAL LIVE ENGINE (WebSocket + PCM Audio)
+  // =========================================================
+  let ws = null;
+  let audioCtx = null;
+  let micStream = null;
+  let workletNode = null;
+  let nextPlayTime = 0;
+  let activeSources = [];
+
+  // Inline AudioWorklet processor (captures mic & downsamples safely to 16kHz Int16 PCM)
+  const workletCode = `
+    class PCMDownsampler extends AudioWorkletProcessor {
+      constructor() {
+        super();
+        this.buffer = [];
+        this.ratio = sampleRate / 16000;
+        this.phase = 0;
+      }
+      process(inputs) {
+        const input = inputs[0];
+        if (!input || !input[0]) return true;
+        const ch = input[0];
+        let sumSq = 0;
+        for (let i = 0; i < ch.length; i++) sumSq += ch[i] * ch[i];
+        const rms = Math.sqrt(sumSq / ch.length);
+
+        let idx = this.phase;
+        while (idx < ch.length) {
+          const s = Math.max(-1, Math.min(1, ch[Math.floor(idx)]));
+          this.buffer.push(s < 0 ? s * 0x8000 : s * 0x7FFF);
+          idx += this.ratio;
+        }
+        this.phase = idx - ch.length;
+
+        if (this.buffer.length >= 1600) {
+          const out = new Int16Array(this.buffer.splice(0, 1600));
+          this.port.postMessage({ pcm: out.buffer, rms }, [out.buffer]);
+        }
+        return true;
+      }
+    }
+    registerProcessor('pcm-downsampler', PCMDownsampler);
+  `;
+
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToInt16(base64) {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Int16Array(bytes.buffer);
+  }
+
+  function stopAllPlayback() {
+    activeSources.forEach(s => { try { s.stop(); } catch {} });
+    activeSources = [];
+    if (audioCtx) nextPlayTime = audioCtx.currentTime;
+    state.isSpeaking = false;
+  }
+
+  function schedulePCMPlayback(base64Data) {
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const int16 = base64ToInt16(base64Data);
+    const float32 = new Float32Array(int16.length);
+    let sumSq = 0;
+    for (let i = 0; i < int16.length; i++) {
+      const v = int16[i] / 32768;
+      float32[i] = v;
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / float32.length);
+    state.aiLevel = Math.max(state.aiLevel, Math.min(1, rms * 3.2));
+    state.isSpeaking = true;
+    state.lastActivity = Date.now();
+
+    const buffer = audioCtx.createBuffer(1, float32.length, 24000);
+    buffer.copyToChannel(float32, 0);
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    if (nextPlayTime < now) nextPlayTime = now + 0.04;
+    src.start(nextPlayTime);
+    nextPlayTime += buffer.duration;
+
+    activeSources.push(src);
+    src.onended = () => {
+      activeSources = activeSources.filter(x => x !== src);
+      if (activeSources.length === 0) state.isSpeaking = false;
+    };
+  }
+
+  function buildWsUrl() {
+    const path = `/ws/google.ai.generativelanguage.v1beta.BidiGenerateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
+    if (config.proxyUrl && config.proxyUrl.trim()) {
+      const base = config.proxyUrl.trim().replace(/\/+$/, '');
+      return base + path;
+    }
+    return `wss://generativelanguage.googleapis.com${path}`;
+  }
+
+  async function connectOfuq() {
+    if (!config.apiKey.trim()) {
+      showToast('ضع مفتاح Gemini API في الإعدادات أولاً');
+      openSettings();
+      return;
+    }
+
+    state.connecting = true;
+    updateStatusUI('connecting', 'CONNECTING...');
+
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
+
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      });
+
+      const blob = new Blob([workletCode], { type: 'application/javascript' });
+      const blobUrl = URL.createObjectURL(blob);
+      await audioCtx.audioWorklet.addModule(blobUrl);
+      URL.revokeObjectURL(blobUrl);
+
+      const source = audioCtx.createMediaStreamSource(micStream);
+      workletNode = new AudioWorkletNode(audioCtx, 'pcm-downsampler');
+      source.connect(workletNode);
+
+      workletNode.port.onmessage = (ev) => {
+        if (!state.connected || state.sleepMode || !ws || ws.readyState !== 1) return;
+        const { pcm, rms } = ev.data;
+        state.micLevel = Math.max(state.micLevel, Math.min(1, rms * 5));
+        if (rms > 0.025) state.lastActivity = Date.now();
+
+        ws.send(JSON.stringify({
+          realtimeInput: {
+            mediaChunks: [{
+              mimeType: 'audio/pcm;rate=16000',
+              data: arrayBufferToBase64(pcm)
+            }]
+          }
+        }));
+      };
+
+      ws = new WebSocket(buildWsUrl());
+
+      ws.onopen = () => {
+        const setupMsg = {
+          setup: {
+            model: `models/${config.model.trim()}`,
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: config.voice }
+                }
+              }
+            },
+            systemInstruction: {
+              parts: [{ text: buildSystemPrompt() }]
+            },
+            tools: [{
+              functionDeclarations: [
+                {
+                  name: 'set_mood',
+                  description: 'Change Ofuq eye expression on screen',
+                  parameters: {
+                    type: 'OBJECT',
+                    properties: {
+                      mood: { type: 'STRING', enum: ['CALM', 'WITTY', 'THINKING', 'SLEEPY'] }
+                    },
+                    required: ['mood']
+                  }
+                },
+                {
+                  name: 'set_guest_mode',
+                  description: 'Toggle guest mode when user says هذا ضيف or عادت وعدنا',
+                  parameters: {
+                    type: 'OBJECT',
+                    properties: { active: { type: 'BOOLEAN' } },
+                    required: ['active']
+                  }
+                },
+                {
+                  name: 'save_memory',
+                  description: 'Save a short persistent note about Abu Mohammad. Never call in guest mode.',
+                  parameters: {
+                    type: 'OBJECT',
+                    properties: { note: { type: 'STRING' } },
+                    required: ['note']
+                  }
+                },
+                {
+                  name: 'enter_sleep_mode',
+                  description: 'Enter quiet sleep mode when asked for silence',
+                  parameters: { type: 'OBJECT', properties: {} }
+                }
+              ]
+            }]
+          }
+        };
+        ws.send(JSON.stringify(setupMsg));
+      };
+
+      ws.onmessage = async (event) => {
+        let raw = event.data;
+        if (raw instanceof Blob) raw = await raw.text();
+        let data;
+        try { data = JSON.parse(raw); } catch { return; }
+
+        if (data.setupComplete) {
+          state.connecting = false;
+          state.connected = true;
+          state.lastActivity = Date.now();
+          sfxWake();
+          requestWakeLock();
+          updateStatusUI('online', 'ONLINE');
+          showToast('أُفُق متصل ويسمعك يا أبو محمد');
+          return;
+        }
+
+        if (data.serverContent) {
+          if (data.serverContent.interrupted) {
+            stopAllPlayback();
+          }
+          const parts = data.serverContent.modelTurn?.parts || [];
+          for (const p of parts) {
+            if (p.inlineData?.data) {
+              schedulePCMPlayback(p.inlineData.data);
+            }
+          }
+        }
+
+        if (data.toolCall?.functionCalls) {
+          const responses = [];
+          for (const fc of data.toolCall.functionCalls) {
+            const args = fc.args || {};
+            if (fc.name === 'set_mood' && args.mood) {
+              state.mood = args.mood;
+            } else if (fc.name === 'set_guest_mode') {
+              setGuestMode(Boolean(args.active), false);
+            } else if (fc.name === 'save_memory' && args.note && !state.guestMode) {
+              addMemory(args.note);
+            } else if (fc.name === 'enter_sleep_mode') {
+              setTimeout(() => setSleepMode(true), 1600);
+            }
+            responses.push({
+              id: fc.id,
+              name: fc.name,
+              response: { result: 'ok' }
+            });
+          }
+          ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+        }
+      };
+
+      ws.onerror = () => {
+        showToast('تعذر الاتصال — تأكد من VPN أو البروكسي ومفتاح API');
+      };
+
+      ws.onclose = (ev) => {
+        const wasConnected = state.connected;
+        disconnectOfuq(false);
+        if (!wasConnected && ev.reason) {
+          showToast(`انقطع الاتصال: ${ev.reason}`);
+        } else if (ev.code !== 1000) {
+          showToast(`توقف الاتصال (كود ${ev.code})`);
+        }
+      };
+
+    } catch (err) {
+      disconnectOfuq(false);
+      showToast('تأكد من السماح للمايكروفون والفتح عبر HTTPS');
+      console.error(err);
+    }
+  }
+
+  function disconnectOfuq(showMsg = true) {
+    state.connected = false;
+    state.connecting = false;
+    stopAllPlayback();
+    if (ws) { try { ws.close(1000); } catch {} ws = null; }
+    if (workletNode) { try { workletNode.disconnect(); } catch {} workletNode = null; }
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    if (audioCtx) { try { audioCtx.close(); } catch {} audioCtx = null; }
+    if (wakeLock) { try { wakeLock.release(); } catch {} wakeLock = null; }
+    updateStatusUI('offline', 'STANDBY');
+    if (showMsg) showToast('تم إيقاف أُفُق');
+  }
+
+  function sendTextToOfuq(text) {
+    if (!state.connected || !ws || ws.readyState !== 1) {
+      showToast('شغّل أُفُق أولاً من زر التشغيل');
+      return;
+    }
+    if (state.sleepMode) setSleepMode(false);
+    state.lastActivity = Date.now();
+    ws.send(JSON.stringify({
+      clientContent: {
+        turns: [{ role: 'user', parts: [{ text }] }],
+        turnComplete: true
+      }
+    }));
+  }
+
+  // =========================================================
+  // 7. MODES, MEMORY & PROACTIVE SILENCE TIMER
+  // =========================================================
+  function setGuestMode(active, notifyModel = true) {
+    state.guestMode = active;
+    document.body.classList.toggle('guest-mode', active);
+    document.getElementById('btnGuest').classList.toggle('active', active);
+    sfxGuest(active);
+    updateModeBadge();
+    showToast(active ? 'وضع الضيافة مفعّل (الذاكرة محمية)' : 'عادت وعدنا — أهلاً يا أبو محمد');
+    if (notifyModel && state.connected) {
+      sendTextToOfuq(active ? 'هذا ضيف' : 'عادت وعدنا');
+    }
+  }
+
+  function setSleepMode(active) {
+    state.sleepMode = active;
+    document.body.classList.toggle('sleep-mode', active);
+    document.getElementById('btnSleep').classList.toggle('active', active);
+    if (active) {
+      stopAllPlayback();
+      sfxSleep();
+      showToast('وضع الصمت — المس الشاشة لإيقاظ أُفُق');
+    } else {
+      state.lastActivity = Date.now();
+      sfxWake();
+      showToast('أُفُق صاحي معك');
+    }
+    updateModeBadge();
+  }
+
+  function triggerProactiveNudge() {
+    if (!state.connected || state.sleepMode || state.guestMode || state.isSpeaking) return;
+    const nowStr = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
+    const angle = nudgeAngles[state.nudgeIndex % nudgeAngles.length];
+    state.nudgeIndex++;
+    sendTextToOfuq(`[تنبيه صمت تلقائي من النظام: الساعة الآن ${nowStr} ومرّ وقت من الصمت في المكتب. بادر بالتعليق عفوياً بجملتين قصيرتين بأسلوبك الرزين والساخر بلطف. الزاوية المقترحة: ${angle}]`);
+  }
+
+  // Check silence every 15 seconds
+  setInterval(() => {
+    const mins = Number(config.silenceMin || 0);
+    if (mins <= 0 || !state.connected || state.sleepMode || state.guestMode || state.isSpeaking) return;
+    if (Date.now() - state.lastActivity >= mins * 60 * 1000) {
+      state.lastActivity = Date.now();
+      triggerProactiveNudge();
+    }
+  }, 15000);
+
+  function addMemory(note) {
+    memories.unshift(note);
+    if (memories.length > 15) memories = memories.slice(0, 15);
+    localStorage.setItem(MEMORY_KEY, JSON.stringify(memories));
+    renderMemories();
+  }
+
+  function renderMemories() {
+    const box = document.getElementById('memoryList');
+    if (!memories.length) {
+      box.innerHTML = '<div style="color:var(--muted);font-size:0.78rem;">لا توجد ذكريات محفوظة بعد...</div>';
+      return;
+    }
+    box.innerHTML = memories.map((m, idx) => `
+      <div class="memory-item">
+        <span>${m}</span>
+        <button class="memory-del" data-idx="${idx}">✕</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('.memory-del').forEach(btn => {
+      btn.onclick = () => {
+        memories.splice(Number(btn.dataset.idx), 1);
+        localStorage.setItem(MEMORY_KEY, JSON.stringify(memories));
+        renderMemories();
+      };
+    });
+  }
+
+  // =========================================================
+  // 8. UI WIRING & CLOCK
+  // =========================================================
+  const statusDot = document.getElementById('statusDot');
+  const modeBadge = document.getElementById('modeBadge');
+  const btnPower = document.getElementById('btnPower');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+  }
+
+  function updateModeBadge() {
+    if (!state.connected) { modeBadge.textContent = state.connecting ? 'LINKING...' : 'STANDBY'; return; }
+    if (state.sleepMode) modeBadge.textContent = 'SLEEP';
+    else if (state.guestMode) modeBadge.textContent = 'GUEST MODE';
+    else modeBadge.textContent = state.mood;
+  }
+
+  function updateStatusUI(status) {
+    statusDot.className = 'status-dot ' + (status === 'online' ? 'online' : status === 'connecting' ? 'connecting' : '');
+    btnPower.classList.toggle('connected', status === 'online');
+    updateModeBadge();
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clockText').textContent =
+      now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // Buttons
+  btnPower.onclick = () => state.connected || state.connecting ? disconnectOfuq() : connectOfuq();
+  document.getElementById('btnGuest').onclick = () => setGuestMode(!state.guestMode, true);
+  document.getElementById('btnSleep').onclick = () => setSleepMode(!state.sleepMode);
+  document.getElementById('btnNudge').onclick = () => {
+    if (!state.connected) { showToast('شغّل أُفُق أولاً'); return; }
+    if (state.sleepMode) setSleepMode(false);
+    showToast('جاري استدعاء مبادرة من أُفُق...');
+    triggerProactiveNudge();
+  };
+
+  const textBar = document.getElementById('textBar');
+  const textInput = document.getElementById('textInput');
+  document.getElementById('btnKeyboard').onclick = () => {
+    textBar.classList.toggle('open');
+    if (textBar.classList.contains('open')) textInput.focus();
+  };
+  document.getElementById('sendTextBtn').onclick = () => {
+    const val = textInput.value.trim();
+    if (!val) return;
+    sendTextToOfuq(val);
+    textInput.value = '';
+  };
+  textInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('sendTextBtn').click(); });
+
+  // Settings Modal
+  const modal = document.getElementById('settingsModal');
+  function openSettings() {
+    document.getElementById('inpApiKey').value = config.apiKey;
+    document.getElementById('inpProxy').value = config.proxyUrl;
+    document.getElementById('inpVoice').value = config.voice;
+    document.getElementById('inpSilence').value = String(config.silenceMin);
+    document.getElementById('inpModel').value = config.model;
+    renderMemories();
+    modal.classList.add('open');
+  }
+  document.getElementById('btnSettings').onclick = openSettings;
+  document.getElementById('closeSettings').onclick = () => modal.classList.remove('open');
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+  document.getElementById('btnSaveSettings').onclick = () => {
+    config = {
+      apiKey: document.getElementById('inpApiKey').value.trim(),
+      proxyUrl: document.getElementById('inpProxy').value.trim(),
+      voice: document.getElementById('inpVoice').value,
+      silenceMin: Number(document.getElementById('inpSilence').value),
+      model: document.getElementById('inpModel').value.trim() || defaultConfig.model
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    modal.classList.remove('open');
+    showToast('تم حفظ الإعدادات');
+    if (state.connected) {
+      disconnectOfuq(false);
+      setTimeout(connectOfuq, 400);
+    }
+  };
+})();
+</script>
+</body>
+</html>

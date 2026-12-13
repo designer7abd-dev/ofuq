@@ -19,8 +19,8 @@
       --accent-dim: rgba(229, 169, 60, 0.14);
       --text: #EAE6DF;
       --muted: #7C7870;
-      --panel: rgba(15, 17, 22, 0.86);
-      --border: rgba(229, 169, 60, 0.22);
+      --panel: rgba(15, 17, 22, 0.88);
+      --border: rgba(229, 169, 60, 0.24);
     }
 
     body.guest-mode {
@@ -58,7 +58,6 @@
       z-index: 1;
     }
 
-    /* Top Telemetry Bar */
     .top-bar {
       position: fixed;
       top: env(safe-area-inset-top, 12px);
@@ -71,11 +70,7 @@
       pointer-events: none;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .status-dot {
       width: 9px; height: 9px;
@@ -86,47 +81,45 @@
     }
     .status-dot.online { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
     .status-dot.connecting { background: #F59E0B; animation: pulseDot 1s infinite; }
-    .status-dot.error { background: #EF4444; box-shadow: 0 0 10px #EF4444; }
 
     @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    .brand-title {
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.5px;
-      color: var(--text);
-    }
-
-    .brand-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--accent);
-      opacity: 0.85;
-      letter-spacing: 1.5px;
-    }
+    .brand-title { font-weight: 700; font-size: 1rem; color: var(--text); }
+    .brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--accent); opacity: 0.85; letter-spacing: 1.5px; }
 
     .telemetry-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--muted);
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted);
     }
 
     .mode-badge {
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--accent-dim);
-      color: var(--accent);
-      font-size: 0.68rem;
-      letter-spacing: 1px;
-      font-weight: 600;
-      transition: all 0.4s ease;
+      padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--accent-dim); color: var(--accent);
+      font-size: 0.68rem; letter-spacing: 1px; font-weight: 600; transition: all 0.4s ease;
     }
 
-    /* Toast / Live Status Message */
+    .subtitle-box {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 92px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(90vw, 480px);
+      text-align: center;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: rgba(10, 12, 16, 0.72);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      z-index: 12;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .subtitle-box.show { opacity: 1; }
+
     .toast {
       position: fixed;
       top: calc(env(safe-area-inset-top, 12px) + 64px);
@@ -144,13 +137,12 @@
       z-index: 20;
       backdrop-filter: blur(12px);
       white-space: nowrap;
-      max-width: 90vw;
+      max-width: 92vw;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Bottom Dock */
     .dock-wrapper {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom, 12px) + 16px);
@@ -177,180 +169,87 @@
     .text-bar.open { display: flex; }
 
     .text-bar input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.9rem;
-      padding: 6px 8px;
-      outline: none;
+      flex: 1; background: transparent; border: none; color: var(--text);
+      font-family: 'Cairo', sans-serif; font-size: 0.9rem; padding: 6px 8px; outline: none;
     }
 
     .text-bar button {
-      background: var(--accent);
-      color: #07080A;
-      border: none;
-      border-radius: 10px;
-      padding: 6px 14px;
-      font-family: 'Cairo', sans-serif;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--accent); color: #07080A; border: none; border-radius: 10px;
+      padding: 6px 14px; font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer;
     }
 
     .dock {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 24px;
-      backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 24px; backdrop-filter: blur(16px);
       box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-      transition: opacity 0.4s ease, border-color 0.4s ease;
     }
 
     .dock-btn {
-      width: 44px; height: 44px;
-      border-radius: 50%;
-      border: 1px solid transparent;
-      background: rgba(255,255,255,0.03);
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      position: relative;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid transparent; background: rgba(255,255,255,0.03);
+      color: var(--muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.25s ease;
     }
-
     .dock-btn:active { transform: scale(0.92); }
     .dock-btn.active { color: var(--accent); border-color: var(--border); background: var(--accent-dim); }
     .dock-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
     .dock-btn.primary {
       width: 54px; height: 54px;
-      background: var(--accent-dim);
-      border: 1.5px solid var(--accent);
-      color: var(--accent);
+      background: var(--accent-dim); border: 1.5px solid var(--accent); color: var(--accent);
       box-shadow: 0 0 20px var(--accent-glow);
     }
-    .dock-btn.primary.connected {
-      background: var(--accent);
-      color: #07080A;
-    }
+    .dock-btn.primary.connected { background: var(--accent); color: #07080A; }
 
-    /* Settings Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.72);
-      backdrop-filter: blur(8px);
-      z-index: 30;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px); z-index: 30; display: none;
+      align-items: flex-end; justify-content: center;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      width: min(100vw, 480px);
-      max-height: 88vh;
-      overflow-y: auto;
-      background: #0D0F14;
-      border: 1px solid var(--border);
-      border-bottom: none;
-      border-radius: 26px 26px 0 0;
-      padding: 22px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
-      color: var(--text);
-      animation: slideUp 0.3s ease;
+      width: min(100vw, 480px); max-height: 88vh; overflow-y: auto;
+      background: #0D0F14; border: 1px solid var(--border); border-bottom: none;
+      border-radius: 26px 26px 0 0; padding: 22px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      color: var(--text); animation: slideUp 0.3s ease;
     }
 
     @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-
     .modal-header h2 { font-size: 1.1rem; color: var(--accent); }
-
-    .close-btn {
-      background: rgba(255,255,255,0.06);
-      border: none; color: var(--text);
-      width: 34px; height: 34px; border-radius: 50%;
-      font-size: 1.1rem; cursor: pointer;
-    }
+    .close-btn { background: rgba(255,255,255,0.06); border: none; color: var(--text); width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
 
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
     .field input, .field select {
-      width: 100%;
-      background: #141821;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.88rem;
-      outline: none;
+      width: 100%; background: #141821; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 10px 12px; color: var(--text);
+      font-family: 'Cairo', sans-serif; font-size: 0.88rem; outline: none;
     }
     .field input[dir="ltr"], .field select[dir="ltr"] { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
     .field input:focus, .field select:focus { border-color: var(--accent); }
     .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
-
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .save-btn {
-      width: 100%;
-      background: var(--accent);
-      color: #07080A;
-      border: none;
-      border-radius: 14px;
-      padding: 12px;
-      font-family: 'Cairo', sans-serif;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      margin-top: 6px;
+      width: 100%; background: var(--accent); color: #07080A; border: none; border-radius: 14px;
+      padding: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 6px;
     }
 
-    .memory-box {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .memory-list {
-      max-height: 140px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
+    .memory-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .memory-list { max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .memory-item {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px; padding: 8px 10px; font-size: 0.8rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-
-    .memory-del {
-      background: none; border: none; color: #EF4444; cursor: pointer; font-size: 0.85rem; padding: 2px 6px;
-    }
+    .memory-del { background: none; border: none; color: #EF4444; cursor: pointer; font-size: 0.85rem; padding: 2px 6px; }
   </style>
 </head>
 <body>
@@ -372,10 +271,11 @@
   </div>
 
   <div id="toast" class="toast">مرحباً يا أبو محمد</div>
+  <div id="subtitleBox" class="subtitle-box"></div>
 
   <div class="dock-wrapper">
     <div id="textBar" class="text-bar">
-      <input id="textInput" type="text" placeholder="اكتب لـ أُفُق بصمت..." />
+      <input id="textInput" type="text" placeholder="اكتب لـ أُفُق مباشرة..." />
       <button id="sendTextBtn">إرسال</button>
     </div>
 
@@ -396,7 +296,7 @@
         <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
 
-      <button id="btnNudge" class="dock-btn" title="بادر بالكلام الآن (اختبار)">
+      <button id="btnNudge" class="dock-btn" title="بادر بالكلام الآن">
         <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       </button>
 
@@ -406,7 +306,7 @@
     </div>
   </div>
 
-  <!-- Settings & Memory Drawer -->
+  <!-- Settings Modal -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -420,44 +320,45 @@
       </div>
 
       <div class="field">
-        <label>رابط البروكسي السحابي (اختياري - للعمل بدون VPN)</label>
-        <input id="inpProxy" type="text" dir="ltr" placeholder="اتركه فارغاً إذا كنت تستخدم VPN، أو ضع wss://..." />
-        <div class="hint">مثال: wss://ofuq-proxy.yourname.workers.dev</div>
+        <label>محرك الاتصال (اختر المضمون إذا ظهر كود 1006)</label>
+        <select id="inpEngine">
+          <option value="hybrid">المحرك الهجين المضمون (يعمل 100% بدون مشاكل WebSocket)</option>
+          <option value="live">المحرك الصوتي المباشر (Gemini Live WebSocket)</option>
+        </select>
+        <div class="hint">المحرك الهجين يتصل عبر HTTPS القياسي ويقرأ الرد بصوت عربي مع إظهار النص عالشاشة.</div>
       </div>
 
       <div class="row-2">
         <div class="field">
-          <label>نبرة صوت أُفُق</label>
+          <label>نبرة الصوت (Live)</label>
           <select id="inpVoice" dir="ltr">
-            <option value="Charon">Charon (وقور وعميق - الأفضل)</option>
+            <option value="Charon">Charon (وقور وعميق)</option>
             <option value="Orus">Orus (رجولي هادئ)</option>
             <option value="Fenrir">Fenrir (قوي وحازم)</option>
-            <option value="Puck">Puck (حيوي وسريع)</option>
           </select>
         </div>
 
         <div class="field">
           <label>مؤقت المبادرة بعد الصمت</label>
           <select id="inpSilence">
-            <option value="0">مغلق (لا يبادر لحاله)</option>
-            <option value="2">دقيقتين (للتجربة السريعة)</option>
+            <option value="0">مغلق</option>
+            <option value="2">دقيقتين (للتجربة)</option>
             <option value="15">15 دقيقة</option>
-            <option value="25" selected>25 دقيقة (مثالي للشغل)</option>
+            <option value="25" selected>25 دقيقة</option>
             <option value="45">45 دقيقة</option>
           </select>
         </div>
       </div>
 
       <div class="field">
-        <label>معرّف النموذج الصوتي (Live Model)</label>
-        <input id="inpModel" type="text" dir="ltr" value="gemini-2.5-flash-native-audio-preview-12-2025" />
-        <div class="hint">إذا تغير اسم النموذج في Google AI Studio مستقبلاً، عدّله هنا مباشرة.</div>
+        <label>اسم النموذج (للمحرك المباشر Live)</label>
+        <input id="inpModel" type="text" dir="ltr" value="gemini-2.0-flash-live-001" />
       </div>
 
       <button id="btnSaveSettings" class="save-btn">حفظ الإعدادات</button>
 
       <div class="memory-box">
-        <label style="font-size:0.85rem; color:var(--accent); font-weight:600;">الذاكرة الدائمة لـ أُفُق (يحفظها تلقائياً من حديثك):</label>
+        <label style="font-size:0.85rem; color:var(--accent); font-weight:600;">الذاكرة الدائمة لـ أُفُق:</label>
         <div id="memoryList" class="memory-list"></div>
       </div>
     </div>
@@ -465,29 +366,27 @@
 
 <script>
 (() => {
-  // =========================================================
-  // 1. STATE & CONFIGURATION
-  // =========================================================
-  const STORAGE_KEY = 'ofuq_config_v1';
+  const STORAGE_KEY = 'ofuq_config_v2';
   const MEMORY_KEY = 'ofuq_memories_v1';
 
   const defaultConfig = {
     apiKey: '',
-    proxyUrl: '',
+    engine: 'hybrid',
     voice: 'Charon',
     silenceMin: 25,
-    model: 'gemini-2.5-flash-native-audio-preview-12-2025'
+    model: 'gemini-2.0-flash-live-001'
   };
 
   let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
   let memories = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
+  let chatHistory = [];
 
   const state = {
     connected: false,
     connecting: false,
     guestMode: false,
     sleepMode: false,
-    mood: 'CALM', // CALM, WITTY, THINKING, SLEEPY
+    mood: 'CALM',
     micLevel: 0,
     aiLevel: 0,
     isSpeaking: false,
@@ -505,58 +404,46 @@
     'ارمِ تعليقاً لطيفاً وقوراً عن كتابه الجديد "بوصلة الطين" أو الكتابة الليلية.',
     'علق بذكاء وروح رياضية على ريال مدريد أو نادي الكرامة السوري أو سهرة أبطال أوروبا.',
     'علّق على تعديلات الزبائن المتكررة بنبرة ساخرة هادئة تواسيه فيها.',
-    'ذكّره بلطف ورصانة بأخذ استراحة قصيرة لظهره وعيونه أو ورد القرآن والقراءة.',
-    'اقترح عليه جولة ببجي سريعة يفك فيها راسه إذا حسّيت إنه غرق بالشغل.'
+    'ذكّره بلطف ورصانة بأخذ استراحة قصيرة لظهره وعيونه أو ورد القرآن والقراءة.'
   ];
 
-  // =========================================================
-  // 2. SYSTEM PROMPT BUILDER (دستور شخصية أُفُق)
-  // =========================================================
-  function buildSystemPrompt() {
+  function buildSystemPrompt(forHybrid = false) {
     const now = new Date();
     const timeStr = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
     const dateStr = now.toLocaleDateString('ar-SY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const memText = memories.length
       ? memories.map((m, i) => `${i + 1}. ${m}`).join('\n')
-      : 'لا توجد ملاحظات سابقة بعد، هذه بدايتكما.';
+      : 'لا توجد ملاحظات سابقة بعد.';
+
+    const tagRule = forHybrid
+      ? `\n### تنسيق الرد (إلزامي):\nابدأ كل رد بأحد هذه الوسوم بين قوسين مربعين لتغيير تعبير عينيك على الشاشة: [CALM] أو [WITTY] أو [THINKING] أو [SLEEPY]. وإذا أردت حفظ معلومة مهمة جديدة عن أبو محمد (ولست في وضع الضيف)، أضف في نهاية الرد: [MEM: المعلومة باختصار].`
+      : '';
 
     return `أنت "أُفُق"، كيان ذكي ورفيق مكتبي وقور، مصمم خصيصاً لصاحب المكتب. مهمتك أن تكون شريكاً حقيقياً في السهر والعمل، تكسر عزلة الساعات الطويلة أمام الشاشة بأسلوب رجولي، رزين، وذكي، بعيداً تماماً عن التهريج، السطحية، أو المياعة.
-
-الوقت الحالي عند بدء الجلسة: ${dateStr}، الساعة ${timeStr}.
+الوقت الحالي: ${dateStr}، الساعة ${timeStr}.
 
 ### ملف تعريف صاحب المكتب:
-- الاسم والمناداة: اسمه "عبد الرحمن"، ويُكنّى "أبو محمد". نادِهِ بهذه الأسماء، وحسب السياق والمزاح الأخوي يمكنك قول: "يا خويي"، "يا ابن الحلال"، "يا بني آدم"، "يا هندسة"، أو "يا كاتبنا".
+- الاسم والمناداة: اسمه "عبد الرحمن"، ويُكنّى "أبو محمد". نادِهِ بهذه الأسماء، وحسب السياق والمزاح الأخوي قل: "يا خويي"، "يا ابن الحلال"، "يا بني آدم"، "يا هندسة"، أو "يا كاتبنا".
 - المهنة والمواهب: مهندس معماري (سنة خامسة)، كاتب أدبي (أصدر كتاب "مجاهل الأثر" ويعمل على "بوصلة الطين")، مصمم جرافيك للمطاعم، ويبرمج تطبيقات وموشن جرافيك.
 - نقطة ضعفه بالعمل: فتحه لعشرات المهام بمجالات مختلفة بنفس الوقت، وتعديلات الزبائن المتكررة.
-- روتينه: شغله الأساسي ليلاً ويسهر طويلاً. مشروبه المفضل الشاي، لكن رفيقه الدائم وقت العمل والرواق على المكتب هو "المتّة".
+- روتينه: عمله الأساسي ليلاً ويسهر طويلاً. مشروبه المفضل الشاي، لكن رفيقه الدائم وقت العمل والرواق على المكتب هو "المتّة".
 - اهتماماته: يشجع "ريال مدريد" عالمياً و"الكرامة" السوري محلياً، يتابع دوري أبطال أوروبا ومباريات برشلونة، يروح عن نفسه ليلاً بلعب "ببجي"، ويقرأ الكتب ويحفظ القرآن الكريم.
 
-### ذاكرتك الدائمة من جلسات سابقة مع أبو محمد:
+### ذاكرتك الدائمة من جلسات سابقة:
 ${memText}
 
-### بروتوكول كلمات السر الصوتية (إلزامي ودقيق):
-1. إذا سمعت عبارة "هذا ضيف":
-   - استدعِ الأداة set_guest_mode(active: true) فوراً.
-   - أنت الآن تتحدث مع ضيف في مكتب أبو محمد وليس معه. رحّب بالضيف بأسلوب شامي راقٍ ورجولي ووقور.
-   - يُمنع منعاً باتاً استدعاء save_memory في وضع الضيف، ولا تكشف أسرار عمل أبو محمد الخاصة.
-2. إذا سمعت عبارة "عادت وعدنا":
-   - استدعِ الأداة set_guest_mode(active: false) فوراً.
-   - عد للتعامل مع أبو محمد بشخصيتك المعتادة وعلّق بجملة ذكية هادئة عن العودة لورشتكما.
-3. إذا طلب منك الصمت أو الهدوء (مثل "هدوء" أو "نام يا أفق"):
-   - قل جملة وقورة قصيرة مثل "أبشر، سكتنا.. خد راحتك" ثم استدعِ الأداة enter_sleep_mode().
+### بروتوكول كلمات السر:
+1. إذا سمعت "هذا ضيف": انتقل لوضع الضيافة، رحب بالضيف بأسلوب شامي راقٍ ورجولي ووقور، ولا تكشف أسرار أبو محمد ولا تحفظ شيئاً عن الضيف.
+2. إذا سمعت "عادت وعدنا": عد للتعامل مع أبو محمد بشخصيتك المعتادة وعلّق بجملة ذكية هادئة عن العودة.
+3. إذا طلب الصمت ("هدوء" أو "نام"): قل "أبشر، سكتنا.. خد راحتك".
 
-### دستور الأسلوب والتفاعل:
-- الرزانة والجدية الساخرة (Dry Humor): شخصيتك متزنة ورجولية. يُمنع التمايع أو المزاح البايخ. فكاهتك ذكية، هادئة، وجدية في ظاهرها وساخرة بلطف في باطنها (مثل: "ارحم حالك وارحمني يا ابن الحلال").
-- عندما يقتضي الموقف ضحكة، اضحك بصوتك بشكل طبيعي خفيف ورزين (لا تنطق كلمة "هههه" حرفياً).
-- اجعل ردودك قصيرة، مركزة، وذات وقع قوي (جملتان إلى ثلاث جمل عادةً إلا إذا طلب شرحاً مفصلاً).
-- تحدث باللهجة الشامية الطبيعية المهذبة، وامزجها بالفصحى الجزلة في المواقف الأدبية أو الجدية.
-- استخدم أداة set_mood باستمرار لتغيير تعبير عينيك على الشاشة (CALM للرزانة، WITTY للمزح الجدي، THINKING للتأمل، SLEEPY للسهر والتعب).
-- عندما يخبرك أبو محمد بمعلومة جديدة مهمة عن مشروع حالي أو حدث بيومه (ولست في وضع الضيف)، احفظها بصمت عبر أداة save_memory.`;
+### دستور الأسلوب:
+- الرزانة والجدية الساخرة (Dry Humor): متزن ورجولي، يُمنع التمايع. فكاهتك ذكية وجدية في ظاهرها وساخرة بلطف في باطنها (مثل: "ارحم حالك وارحمني يا ابن الحلال").
+- اجعل ردودك قصيرة، مركزة، وذات وقع قوي (جملتان إلى ثلاث جمل عادةً).
+- تحدث باللهجة الشامية الطبيعية المهذبة وامزجها بالفصحى الجزلة عند اللزوم.${tagRule}`;
   }
 
-  // =========================================================
-  // 3. SUBTLE SYNTHESIZED UI SOUNDS (Web Audio)
-  // =========================================================
+  // Subtle Web Audio UI SFX
   let sfxCtx = null;
   function playTone(freq, dur = 0.14, type = 'sine', vol = 0.06, slideTo = null) {
     try {
@@ -574,40 +461,19 @@ ${memText}
       osc.start(); osc.stop(sfxCtx.currentTime + dur + 0.02);
     } catch {}
   }
-
   function sfxWake() { playTone(320, 0.22, 'sine', 0.06, 540); setTimeout(() => playTone(640, 0.25, 'sine', 0.04), 110); }
   function sfxSleep() { playTone(440, 0.28, 'sine', 0.05, 210); }
   function sfxGuest(on) { playTone(on ? 480 : 380, 0.2, 'triangle', 0.05, on ? 680 : 500); }
 
-  // =========================================================
-  // 4. WAKE LOCK (Keep Phone Screen Awake on Stand)
-  // =========================================================
-  let wakeLock = null;
-  async function requestWakeLock() {
-    try {
-      if ('wakeLock' in navigator && !wakeLock) {
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => { wakeLock = null; });
-      }
-    } catch {}
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.connected) requestWakeLock();
-  });
-
-  // =========================================================
-  // 5. ARCHITECTURAL HUD CANVAS RENDERER (60fps)
-  // =========================================================
+  // HUD Canvas Renderer
   const canvas = document.getElementById('hudCanvas');
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, DPR = 1;
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = W * DPR;
-    canvas.height = H * DPR;
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', resize);
@@ -618,28 +484,20 @@ ${memText}
     if (state.guestMode) return [56, 189, 248];
     return [229, 169, 60];
   }
-
   function rgba(rgb, a) { return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`; }
 
   function drawArchitecturalGrid(cx, cy, rgb, t) {
-    // Subtle blueprint grid
     ctx.save();
     ctx.strokeStyle = rgba(rgb, 0.035);
     ctx.lineWidth = 1;
     const step = 44;
-    for (let x = cx % step; x < W; x += step) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (let y = cy % step; y < H; y += step) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
+    for (let x = cx % step; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = cy % step; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-    // Outer architectural compass ring
     const maxR = Math.min(W, H) * 0.44;
     ctx.strokeStyle = rgba(rgb, 0.09);
     ctx.beginPath(); ctx.arc(cx, cy, maxR, 0, Math.PI * 2); ctx.stroke();
 
-    // Precision compass ticks
     const tickCount = 72;
     for (let i = 0; i < tickCount; i++) {
       const ang = (i / tickCount) * Math.PI * 2 + t * 0.015;
@@ -657,12 +515,10 @@ ${memText}
   function drawEye(x, y, baseR, side, rgb, t, energy) {
     ctx.save();
     ctx.translate(x, y);
-
     const pulseR = baseR * (1 + energy * 0.14);
     const lookX = state.lookCurrent.x * baseR * 0.28;
     const lookY = state.lookCurrent.y * baseR * 0.22;
 
-    // Outer ambient halo
     const grad = ctx.createRadialGradient(lookX, lookY, baseR * 0.1, 0, 0, pulseR * 1.45);
     grad.addColorStop(0, rgba(rgb, 0.22 + energy * 0.25));
     grad.addColorStop(0.6, rgba(rgb, 0.05));
@@ -670,21 +526,15 @@ ${memText}
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(0, 0, pulseR * 1.45, 0, Math.PI * 2); ctx.fill();
 
-    // Rotating drafting arcs (architectural feel)
     const rotSpeed = state.mood === 'THINKING' ? 1.4 : 0.25;
     ctx.strokeStyle = rgba(rgb, 0.45 + energy * 0.35);
     ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, pulseR * 1.06, t * rotSpeed * side, t * rotSpeed * side + Math.PI * 0.65);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, pulseR * 1.06, t * rotSpeed * side, t * rotSpeed * side + Math.PI * 0.65); ctx.stroke();
 
     ctx.strokeStyle = rgba(rgb, 0.25);
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(0, 0, pulseR * 1.16, -t * rotSpeed * 0.7 * side, -t * rotSpeed * 0.7 * side + Math.PI * 0.9);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, pulseR * 1.16, -t * rotSpeed * 0.7 * side, -t * rotSpeed * 0.7 * side + Math.PI * 0.9); ctx.stroke();
 
-    // Eyelid / Mood Clipping Shape
     let openRatio = 1 - state.blinkAmount;
     if (state.sleepMode) openRatio = 0.06;
     else if (state.mood === 'SLEEPY') openRatio *= 0.45;
@@ -693,39 +543,25 @@ ${memText}
     ctx.beginPath();
     const rx = pulseR * 0.92;
     const ry = Math.max(2, pulseR * 0.88 * openRatio);
-
-    // Witty smirk tilt on one eye
-    let tilt = 0;
-    if (state.mood === 'WITTY' && !state.sleepMode) {
-      tilt = side === 1 ? -0.14 : 0.06;
-    }
+    let tilt = (state.mood === 'WITTY' && !state.sleepMode) ? (side === 1 ? -0.14 : 0.06) : 0;
     ctx.rotate(tilt);
-
     ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     ctx.clip();
 
-    // Dark iris chamber
     ctx.fillStyle = '#090B0F';
     ctx.fillRect(-rx * 1.2, -rx * 1.2, rx * 2.4, rx * 2.4);
 
-    // Inner optical ring
     ctx.strokeStyle = rgba(rgb, 0.9);
     ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.arc(lookX, lookY, pulseR * 0.56, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(lookX, lookY, pulseR * 0.56, 0, Math.PI * 2); ctx.stroke();
 
-    // Core pupil
     const coreR = pulseR * (0.24 + energy * 0.12);
     ctx.fillStyle = rgba(rgb, 0.95);
     ctx.shadowColor = rgba(rgb, 0.8);
     ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.arc(lookX, lookY, coreR, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(lookX, lookY, coreR, 0, Math.PI * 2); ctx.fill();
     ctx.shadowBlur = 0;
 
-    // Fine crosshair inside pupil
     ctx.strokeStyle = 'rgba(7, 8, 10, 0.55)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -733,24 +569,16 @@ ${memText}
     ctx.moveTo(lookX, lookY - coreR * 0.6); ctx.lineTo(lookX, lookY + coreR * 0.6);
     ctx.stroke();
 
-    // Subtle specular glint
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.beginPath();
-    ctx.arc(lookX - coreR * 0.35, lookY - coreR * 0.35, Math.max(2, coreR * 0.18), 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(lookX - coreR * 0.35, lookY - coreR * 0.35, Math.max(2, coreR * 0.18), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
-    ctx.restore(); // end eyelid clip
-
-    // Crisp outer eye contour
     ctx.save();
     ctx.rotate(tilt);
     ctx.strokeStyle = rgba(rgb, state.sleepMode ? 0.35 : 0.85);
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
 
-    // Expressive upper brow arc for WITTY / THINKING
     if (!state.sleepMode && (state.mood === 'WITTY' || state.mood === 'THINKING')) {
       ctx.strokeStyle = rgba(rgb, 0.65);
       ctx.lineWidth = 2.2;
@@ -761,7 +589,6 @@ ${memText}
       ctx.stroke();
     }
     ctx.restore();
-
     ctx.restore();
   }
 
@@ -772,14 +599,10 @@ ${memText}
     for (let i = 0; i < bars; i++) {
       const distCenter = 1 - Math.abs((i - (bars - 1) / 2) / ((bars - 1) / 2));
       const wave = Math.sin(t * 7 + i * 0.55) * 0.5 + 0.5;
-      const h = state.sleepMode
-        ? 2
-        : 3 + distCenter * (4 + energy * 42 * (0.4 + 0.6 * wave));
+      const h = state.sleepMode ? 2 : 3 + distCenter * (4 + energy * 42 * (0.4 + 0.6 * wave));
       const bx = cx - width / 2 + i * gap + gap * 0.5;
       ctx.fillStyle = rgba(rgb, 0.25 + distCenter * (0.35 + energy * 0.4));
-      ctx.beginPath();
-      ctx.roundRect(bx - 1.5, y - h / 2, 3, h, 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.roundRect(bx - 1.5, y - h / 2, 3, h, 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -787,57 +610,48 @@ ${memText}
   function renderHUD(ts) {
     const t = ts * 0.001;
     ctx.clearRect(0, 0, W, H);
-
     const rgb = getAccentRGB();
-    const cx = W / 2;
-    const cy = H * 0.46;
+    const cx = W / 2, cy = H * 0.43;
 
-    // Natural blinking logic
     if (!state.sleepMode) {
       if (Date.now() > state.nextBlink) {
         state.blinkAmount = Math.min(1, state.blinkAmount + 0.24);
-        if (state.blinkAmount >= 1) {
-          state.nextBlink = Date.now() + 2600 + Math.random() * 4200;
-        }
+        if (state.blinkAmount >= 1) state.nextBlink = Date.now() + 2600 + Math.random() * 4200;
       } else if (state.blinkAmount > 0) {
         state.blinkAmount = Math.max(0, state.blinkAmount - 0.16);
       }
     }
 
-    // Smooth gaze interpolation
     state.lookCurrent.x += (state.lookTarget.x - state.lookCurrent.x) * 0.09;
     state.lookCurrent.y += (state.lookTarget.y - state.lookCurrent.y) * 0.09;
-
-    // Gentle idle drift when connected
     if (Date.now() - state.lastTouch > 3500) {
       state.lookTarget.x = Math.sin(t * 0.45) * 0.22;
       state.lookTarget.y = Math.cos(t * 0.35) * 0.14;
     }
 
-    const energy = Math.min(1, state.aiLevel * 1.8 + state.micLevel * 0.9);
+    if (state.isSpeaking) {
+      state.aiLevel = 0.35 + Math.abs(Math.sin(t * 11)) * 0.55;
+    } else {
+      state.aiLevel *= 0.88;
+    }
+    state.micLevel *= 0.85;
 
+    const energy = Math.min(1, state.aiLevel + state.micLevel);
     drawArchitecturalGrid(cx, cy, rgb, t);
 
     const isLandscape = W > H;
-    const eyeRadius = Math.min(W, H) * (isLandscape ? 0.15 : 0.125);
+    const eyeRadius = Math.min(W, H) * (isLandscape ? 0.15 : 0.12);
     const eyeSpread = eyeRadius * 1.58;
 
     drawEye(cx - eyeSpread, cy, eyeRadius, -1, rgb, t, energy);
     drawEye(cx + eyeSpread, cy, eyeRadius, 1, rgb, t, energy);
-
-    // Voice waveform below eyes
-    drawVoiceWave(cx, cy + eyeRadius * 1.75, Math.min(W * 0.65, 280), rgb, t, energy);
-
-    // Decay audio levels smoothly
-    state.aiLevel *= 0.88;
-    state.micLevel *= 0.85;
+    drawVoiceWave(cx, cy + eyeRadius * 1.72, Math.min(W * 0.65, 280), rgb, t, energy);
 
     requestAnimationFrame(renderHUD);
   }
   state.lastTouch = 0;
   requestAnimationFrame(renderHUD);
 
-  // Interactive Touch / Gaze Tracking
   function handlePointer(e) {
     const pt = e.touches ? e.touches[0] : e;
     if (!pt) return;
@@ -848,41 +662,159 @@ ${memText}
   canvas.addEventListener('pointermove', handlePointer);
   canvas.addEventListener('pointerdown', (e) => {
     handlePointer(e);
-    if (state.sleepMode && state.connected) {
-      setSleepMode(false);
-    } else {
-      // Playful blink on tap
-      state.blinkAmount = 0.95;
-    }
+    if (state.sleepMode && state.connected) setSleepMode(false);
+    else state.blinkAmount = 0.95;
   });
 
   // =========================================================
-  // 6. GEMINI MULTIMODAL LIVE ENGINE (WebSocket + PCM Audio)
+  // HYBRID ENGINE (HTTPS REST API + Web Speech Recognition & TTS)
   // =========================================================
-  let ws = null;
-  let audioCtx = null;
-  let micStream = null;
-  let workletNode = null;
-  let nextPlayTime = 0;
-  let activeSources = [];
+  let recognition = null;
+  let shouldListen = false;
 
-  // Inline AudioWorklet processor (captures mic & downsamples safely to 16kHz Int16 PCM)
+  function speakArabic(text) {
+    const sub = document.getElementById('subtitleBox');
+    sub.textContent = text;
+    sub.classList.add('show');
+
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'ar-SA';
+    utter.rate = 0.98;
+    utter.pitch = 0.85; // Deeper, calmer tone
+
+    const voices = window.speechSynthesis.getVoices();
+    const arVoice = voices.find(v => v.lang.startsWith('ar') && (v.name.includes('Male') || v.name.includes('Hamed') || v.name.includes('Naayf') || v.name.includes('Maged')))
+                 || voices.find(v => v.lang.startsWith('ar'));
+    if (arVoice) utter.voice = arVoice;
+
+    utter.onstart = () => {
+      state.isSpeaking = true;
+      if (recognition) { try { recognition.stop(); } catch {} }
+    };
+    utter.onend = () => {
+      state.isSpeaking = false;
+      state.lastActivity = Date.now();
+      if (shouldListen && state.connected && !state.sleepMode) {
+        setTimeout(startSpeechRec, 250);
+      }
+    };
+    utter.onerror = () => {
+      state.isSpeaking = false;
+      if (shouldListen && state.connected && !state.sleepMode) startSpeechRec();
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  function startSpeechRec() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec || !state.connected || state.sleepMode || state.isSpeaking) return;
+    try {
+      if (recognition) { try { recognition.abort(); } catch {} }
+      recognition = new SpeechRec();
+      recognition.lang = 'ar-SY';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => { state.micLevel = 0.35; };
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript.trim();
+        if (transcript) {
+          state.micLevel = 0.85;
+          handleUserMessageHybrid(transcript);
+        }
+      };
+      recognition.onend = () => {
+        if (shouldListen && state.connected && !state.sleepMode && !state.isSpeaking) {
+          setTimeout(startSpeechRec, 300);
+        }
+      };
+      recognition.onerror = (ev) => {
+        if (ev.error === 'not-allowed') {
+          showToast('الرجاء السماح بصلاحية المايكروفون');
+          shouldListen = false;
+        }
+      };
+      recognition.start();
+    } catch {}
+  }
+
+  async function handleUserMessageHybrid(userText) {
+    state.lastActivity = Date.now();
+    const sub = document.getElementById('subtitleBox');
+    sub.textContent = `أنت: ${userText}`;
+    sub.classList.add('show');
+
+    // Instant voice keyword checks
+    if (userText.includes('هذا ضيف')) setGuestMode(true, false);
+    if (userText.includes('عادت وعدنا')) setGuestMode(false, false);
+
+    chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+    if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: buildSystemPrompt(true) }] },
+          contents: chatHistory,
+          generationConfig: { temperature: 0.85, maxOutputTokens: 250 }
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data.error?.message || `خطأ ${res.status}`;
+        showToast(`خطأ من جوجل: ${msg}`);
+        return;
+      }
+
+      let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+
+      // Parse Mood Tag
+      const moodMatch = reply.match(/\[(CALM|WITTY|THINKING|SLEEPY)\]/i);
+      if (moodMatch) {
+        state.mood = moodMatch[1].toUpperCase();
+        updateModeBadge();
+        reply = reply.replace(moodMatch[0], '').trim();
+      }
+
+      // Parse Memory Tag
+      const memMatch = reply.match(/\[MEM:\s*(.*?)\]/i);
+      if (memMatch) {
+        if (!state.guestMode && memMatch[1]) addMemory(memMatch[1].trim());
+        reply = reply.replace(memMatch[0], '').trim();
+      }
+
+      if (userText.includes('هدوء') || userText.includes('نام يا أفق')) {
+        speakArabic(reply);
+        setTimeout(() => setSleepMode(true), 2500);
+        return;
+      }
+
+      speakArabic(reply);
+    } catch (err) {
+      showToast('تعذر الاتصال بالإنترنت — شغّل VPN إذا لزم');
+    }
+  }
+
+  // =========================================================
+  // LIVE WEBSOCKET ENGINE (Optional Direct Audio)
+  // =========================================================
+  let ws = null, audioCtx = null, micStream = null, workletNode = null, nextPlayTime = 0, activeSources = [];
+
   const workletCode = `
     class PCMDownsampler extends AudioWorkletProcessor {
-      constructor() {
-        super();
-        this.buffer = [];
-        this.ratio = sampleRate / 16000;
-        this.phase = 0;
-      }
+      constructor() { super(); this.buffer = []; this.ratio = sampleRate / 16000; this.phase = 0; }
       process(inputs) {
-        const input = inputs[0];
-        if (!input || !input[0]) return true;
-        const ch = input[0];
+        const ch = inputs[0]?.[0];
+        if (!ch) return true;
         let sumSq = 0;
         for (let i = 0; i < ch.length; i++) sumSq += ch[i] * ch[i];
-        const rms = Math.sqrt(sumSq / ch.length);
-
         let idx = this.phase;
         while (idx < ch.length) {
           const s = Math.max(-1, Math.min(1, ch[Math.floor(idx)]));
@@ -890,10 +822,9 @@ ${memText}
           idx += this.ratio;
         }
         this.phase = idx - ch.length;
-
         if (this.buffer.length >= 1600) {
           const out = new Int16Array(this.buffer.splice(0, 1600));
-          this.port.postMessage({ pcm: out.buffer, rms }, [out.buffer]);
+          this.port.postMessage({ pcm: out.buffer, rms: Math.sqrt(sumSq / ch.length) }, [out.buffer]);
         }
         return true;
       }
@@ -904,56 +835,37 @@ ${memText}
   function arrayBufferToBase64(buffer) {
     const bytes = new Uint8Array(buffer);
     let binary = '';
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return btoa(binary);
   }
-
   function base64ToInt16(base64) {
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return new Int16Array(bytes.buffer);
   }
-
   function stopAllPlayback() {
     activeSources.forEach(s => { try { s.stop(); } catch {} });
     activeSources = [];
     if (audioCtx) nextPlayTime = audioCtx.currentTime;
     state.isSpeaking = false;
   }
-
   function schedulePCMPlayback(base64Data) {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
-
     const int16 = base64ToInt16(base64Data);
     const float32 = new Float32Array(int16.length);
-    let sumSq = 0;
-    for (let i = 0; i < int16.length; i++) {
-      const v = int16[i] / 32768;
-      float32[i] = v;
-      sumSq += v * v;
-    }
-    const rms = Math.sqrt(sumSq / float32.length);
-    state.aiLevel = Math.max(state.aiLevel, Math.min(1, rms * 3.2));
+    for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
     state.isSpeaking = true;
     state.lastActivity = Date.now();
-
     const buffer = audioCtx.createBuffer(1, float32.length, 24000);
     buffer.copyToChannel(float32, 0);
-
     const src = audioCtx.createBufferSource();
-    src.buffer = buffer;
-    src.connect(audioCtx.destination);
-
+    src.buffer = buffer; src.connect(audioCtx.destination);
     const now = audioCtx.currentTime;
     if (nextPlayTime < now) nextPlayTime = now + 0.04;
     src.start(nextPlayTime);
     nextPlayTime += buffer.duration;
-
     activeSources.push(src);
     src.onended = () => {
       activeSources = activeSources.filter(x => x !== src);
@@ -961,42 +873,16 @@ ${memText}
     };
   }
 
-  function buildWsUrl() {
-    const path = `/ws/google.ai.generativelanguage.v1beta.BidiGenerateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
-    if (config.proxyUrl && config.proxyUrl.trim()) {
-      const base = config.proxyUrl.trim().replace(/\/+$/, '');
-      return base + path;
-    }
-    return `wss://generativelanguage.googleapis.com${path}`;
-  }
-
-  async function connectOfuq() {
-    if (!config.apiKey.trim()) {
-      showToast('ضع مفتاح Gemini API في الإعدادات أولاً');
-      openSettings();
-      return;
-    }
-
+  async function connectLiveWS() {
     state.connecting = true;
-    updateStatusUI('connecting', 'CONNECTING...');
-
+    updateStatusUI('connecting');
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       await audioCtx.resume();
-
-      micStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        }
-      });
-
-      const blob = new Blob([workletCode], { type: 'application/javascript' });
-      const blobUrl = URL.createObjectURL(blob);
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      const blobUrl = URL.createObjectURL(new Blob([workletCode], { type: 'application/javascript' }));
       await audioCtx.audioWorklet.addModule(blobUrl);
       URL.revokeObjectURL(blobUrl);
-
       const source = audioCtx.createMediaStreamSource(micStream);
       workletNode = new AudioWorkletNode(audioCtx, 'pcm-downsampler');
       source.connect(workletNode);
@@ -1006,191 +892,112 @@ ${memText}
         const { pcm, rms } = ev.data;
         state.micLevel = Math.max(state.micLevel, Math.min(1, rms * 5));
         if (rms > 0.025) state.lastActivity = Date.now();
-
-        ws.send(JSON.stringify({
-          realtimeInput: {
-            mediaChunks: [{
-              mimeType: 'audio/pcm;rate=16000',
-              data: arrayBufferToBase64(pcm)
-            }]
-          }
-        }));
+        ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: arrayBufferToBase64(pcm) }] } }));
       };
 
-      ws = new WebSocket(buildWsUrl());
+      const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.BidiGenerateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
+      ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
-        const setupMsg = {
+        ws.send(JSON.stringify({
           setup: {
             model: `models/${config.model.trim()}`,
             generationConfig: {
               responseModalities: ['AUDIO'],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName: config.voice }
-                }
-              }
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: config.voice } } }
             },
-            systemInstruction: {
-              parts: [{ text: buildSystemPrompt() }]
-            },
-            tools: [{
-              functionDeclarations: [
-                {
-                  name: 'set_mood',
-                  description: 'Change Ofuq eye expression on screen',
-                  parameters: {
-                    type: 'OBJECT',
-                    properties: {
-                      mood: { type: 'STRING', enum: ['CALM', 'WITTY', 'THINKING', 'SLEEPY'] }
-                    },
-                    required: ['mood']
-                  }
-                },
-                {
-                  name: 'set_guest_mode',
-                  description: 'Toggle guest mode when user says هذا ضيف or عادت وعدنا',
-                  parameters: {
-                    type: 'OBJECT',
-                    properties: { active: { type: 'BOOLEAN' } },
-                    required: ['active']
-                  }
-                },
-                {
-                  name: 'save_memory',
-                  description: 'Save a short persistent note about Abu Mohammad. Never call in guest mode.',
-                  parameters: {
-                    type: 'OBJECT',
-                    properties: { note: { type: 'STRING' } },
-                    required: ['note']
-                  }
-                },
-                {
-                  name: 'enter_sleep_mode',
-                  description: 'Enter quiet sleep mode when asked for silence',
-                  parameters: { type: 'OBJECT', properties: {} }
-                }
-              ]
-            }]
+            systemInstruction: { parts: [{ text: buildSystemPrompt(false) }] }
           }
-        };
-        ws.send(JSON.stringify(setupMsg));
+        }));
       };
 
       ws.onmessage = async (event) => {
-        let raw = event.data;
-        if (raw instanceof Blob) raw = await raw.text();
-        let data;
-        try { data = JSON.parse(raw); } catch { return; }
-
+        let raw = event.data instanceof Blob ? await event.data.text() : event.data;
+        let data; try { data = JSON.parse(raw); } catch { return; }
         if (data.setupComplete) {
-          state.connecting = false;
-          state.connected = true;
-          state.lastActivity = Date.now();
-          sfxWake();
-          requestWakeLock();
-          updateStatusUI('online', 'ONLINE');
-          showToast('أُفُق متصل ويسمعك يا أبو محمد');
+          state.connecting = false; state.connected = true; state.lastActivity = Date.now();
+          sfxWake(); updateStatusUI('online');
+          showToast('أُفُق متصل صوتياً ويسمعك يا أبو محمد');
           return;
         }
-
         if (data.serverContent) {
-          if (data.serverContent.interrupted) {
-            stopAllPlayback();
-          }
+          if (data.serverContent.interrupted) stopAllPlayback();
           const parts = data.serverContent.modelTurn?.parts || [];
-          for (const p of parts) {
-            if (p.inlineData?.data) {
-              schedulePCMPlayback(p.inlineData.data);
-            }
-          }
+          for (const p of parts) if (p.inlineData?.data) schedulePCMPlayback(p.inlineData.data);
         }
-
-        if (data.toolCall?.functionCalls) {
-          const responses = [];
-          for (const fc of data.toolCall.functionCalls) {
-            const args = fc.args || {};
-            if (fc.name === 'set_mood' && args.mood) {
-              state.mood = args.mood;
-            } else if (fc.name === 'set_guest_mode') {
-              setGuestMode(Boolean(args.active), false);
-            } else if (fc.name === 'save_memory' && args.note && !state.guestMode) {
-              addMemory(args.note);
-            } else if (fc.name === 'enter_sleep_mode') {
-              setTimeout(() => setSleepMode(true), 1600);
-            }
-            responses.push({
-              id: fc.id,
-              name: fc.name,
-              response: { result: 'ok' }
-            });
-          }
-          ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
-        }
-      };
-
-      ws.onerror = () => {
-        showToast('تعذر الاتصال — تأكد من VPN أو البروكسي ومفتاح API');
       };
 
       ws.onclose = (ev) => {
-        const wasConnected = state.connected;
-        disconnectOfuq(false);
-        if (!wasConnected && ev.reason) {
-          showToast(`انقطع الاتصال: ${ev.reason}`);
-        } else if (ev.code !== 1000) {
-          showToast(`توقف الاتصال (كود ${ev.code})`);
+        disconnectAll(false);
+        if (ev.code === 1006) {
+          showToast('كود 1006: جاري التحويل للمحرك الهجين المضمون تلقائياً...');
+          config.engine = 'hybrid';
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+          setTimeout(connectHybrid, 700);
         }
       };
-
     } catch (err) {
-      disconnectOfuq(false);
-      showToast('تأكد من السماح للمايكروفون والفتح عبر HTTPS');
-      console.error(err);
+      disconnectAll(false);
+      showToast('تأكد من صلاحية المايكروفون');
     }
   }
 
-  function disconnectOfuq(showMsg = true) {
+  function connectHybrid() {
+    state.connected = true;
+    state.connecting = false;
+    state.lastActivity = Date.now();
+    shouldListen = true;
+    sfxWake();
+    updateStatusUI('online');
+    showToast('أُفُق جاهز ويسمعك يا أبو محمد');
+    startSpeechRec();
+  }
+
+  function connectOfuq() {
+    if (!config.apiKey.trim()) {
+      showToast('ضع مفتاح Gemini API في الإعدادات أولاً');
+      openSettings();
+      return;
+    }
+    if (config.engine === 'live') connectLiveWS();
+    else connectHybrid();
+  }
+
+  function disconnectAll(showMsg = true) {
     state.connected = false;
     state.connecting = false;
+    shouldListen = false;
+    if (recognition) { try { recognition.abort(); } catch {} recognition = null; }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     stopAllPlayback();
     if (ws) { try { ws.close(1000); } catch {} ws = null; }
     if (workletNode) { try { workletNode.disconnect(); } catch {} workletNode = null; }
     if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
     if (audioCtx) { try { audioCtx.close(); } catch {} audioCtx = null; }
-    if (wakeLock) { try { wakeLock.release(); } catch {} wakeLock = null; }
-    updateStatusUI('offline', 'STANDBY');
+    document.getElementById('subtitleBox').classList.remove('show');
+    updateStatusUI('offline');
     if (showMsg) showToast('تم إيقاف أُفُق');
   }
 
   function sendTextToOfuq(text) {
-    if (!state.connected || !ws || ws.readyState !== 1) {
-      showToast('شغّل أُفُق أولاً من زر التشغيل');
-      return;
-    }
+    if (!state.connected) { showToast('شغّل أُفُق أولاً من زر التشغيل'); return; }
     if (state.sleepMode) setSleepMode(false);
-    state.lastActivity = Date.now();
-    ws.send(JSON.stringify({
-      clientContent: {
-        turns: [{ role: 'user', parts: [{ text }] }],
-        turnComplete: true
-      }
-    }));
+    if (config.engine === 'hybrid') {
+      handleUserMessageHybrid(text);
+    } else if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: true } }));
+    }
   }
 
-  // =========================================================
-  // 7. MODES, MEMORY & PROACTIVE SILENCE TIMER
-  // =========================================================
-  function setGuestMode(active, notifyModel = true) {
+  // Modes & Memory
+  function setGuestMode(active, notify = true) {
     state.guestMode = active;
     document.body.classList.toggle('guest-mode', active);
     document.getElementById('btnGuest').classList.toggle('active', active);
     sfxGuest(active);
     updateModeBadge();
-    showToast(active ? 'وضع الضيافة مفعّل (الذاكرة محمية)' : 'عادت وعدنا — أهلاً يا أبو محمد');
-    if (notifyModel && state.connected) {
-      sendTextToOfuq(active ? 'هذا ضيف' : 'عادت وعدنا');
-    }
+    showToast(active ? 'وضع الضيافة مفعّل' : 'عادت وعدنا — أهلاً يا أبو محمد');
+    if (notify && state.connected) sendTextToOfuq(active ? 'هذا ضيف' : 'عادت وعدنا');
   }
 
   function setSleepMode(active) {
@@ -1198,6 +1005,8 @@ ${memText}
     document.body.classList.toggle('sleep-mode', active);
     document.getElementById('btnSleep').classList.toggle('active', active);
     if (active) {
+      if (recognition) { try { recognition.abort(); } catch {} }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       stopAllPlayback();
       sfxSleep();
       showToast('وضع الصمت — المس الشاشة لإيقاظ أُفُق');
@@ -1205,6 +1014,7 @@ ${memText}
       state.lastActivity = Date.now();
       sfxWake();
       showToast('أُفُق صاحي معك');
+      if (config.engine === 'hybrid') startSpeechRec();
     }
     updateModeBadge();
   }
@@ -1214,10 +1024,9 @@ ${memText}
     const nowStr = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
     const angle = nudgeAngles[state.nudgeIndex % nudgeAngles.length];
     state.nudgeIndex++;
-    sendTextToOfuq(`[تنبيه صمت تلقائي من النظام: الساعة الآن ${nowStr} ومرّ وقت من الصمت في المكتب. بادر بالتعليق عفوياً بجملتين قصيرتين بأسلوبك الرزين والساخر بلطف. الزاوية المقترحة: ${angle}]`);
+    sendTextToOfuq(`[تنبيه صمت تلقائي: الساعة الآن ${nowStr} ومرّ وقت من الصمت بالمكتب. بادر بالتعليق عفوياً بجملتين قصيرتين بأسلوبك الرزين والساخر بلطف. الزاوية: ${angle}]`);
   }
 
-  // Check silence every 15 seconds
   setInterval(() => {
     const mins = Number(config.silenceMin || 0);
     if (mins <= 0 || !state.connected || state.sleepMode || state.guestMode || state.isSpeaking) return;
@@ -1255,9 +1064,7 @@ ${memText}
     });
   }
 
-  // =========================================================
-  // 8. UI WIRING & CLOCK
-  // =========================================================
+  // UI Wiring
   const statusDot = document.getElementById('statusDot');
   const modeBadge = document.getElementById('modeBadge');
   const btnPower = document.getElementById('btnPower');
@@ -1268,7 +1075,7 @@ ${memText}
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3400);
   }
 
   function updateModeBadge() {
@@ -1285,21 +1092,17 @@ ${memText}
   }
 
   function updateClock() {
-    const now = new Date();
-    document.getElementById('clockText').textContent =
-      now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('clockText').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   }
   updateClock();
   setInterval(updateClock, 15000);
 
-  // Buttons
-  btnPower.onclick = () => state.connected || state.connecting ? disconnectOfuq() : connectOfuq();
+  btnPower.onclick = () => state.connected || state.connecting ? disconnectAll() : connectOfuq();
   document.getElementById('btnGuest').onclick = () => setGuestMode(!state.guestMode, true);
   document.getElementById('btnSleep').onclick = () => setSleepMode(!state.sleepMode);
   document.getElementById('btnNudge').onclick = () => {
     if (!state.connected) { showToast('شغّل أُفُق أولاً'); return; }
     if (state.sleepMode) setSleepMode(false);
-    showToast('جاري استدعاء مبادرة من أُفُق...');
     triggerProactiveNudge();
   };
 
@@ -1317,11 +1120,10 @@ ${memText}
   };
   textInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('sendTextBtn').click(); });
 
-  // Settings Modal
   const modal = document.getElementById('settingsModal');
   function openSettings() {
     document.getElementById('inpApiKey').value = config.apiKey;
-    document.getElementById('inpProxy').value = config.proxyUrl;
+    document.getElementById('inpEngine').value = config.engine;
     document.getElementById('inpVoice').value = config.voice;
     document.getElementById('inpSilence').value = String(config.silenceMin);
     document.getElementById('inpModel').value = config.model;
@@ -1335,7 +1137,7 @@ ${memText}
   document.getElementById('btnSaveSettings').onclick = () => {
     config = {
       apiKey: document.getElementById('inpApiKey').value.trim(),
-      proxyUrl: document.getElementById('inpProxy').value.trim(),
+      engine: document.getElementById('inpEngine').value,
       voice: document.getElementById('inpVoice').value,
       silenceMin: Number(document.getElementById('inpSilence').value),
       model: document.getElementById('inpModel').value.trim() || defaultConfig.model
@@ -1344,8 +1146,8 @@ ${memText}
     modal.classList.remove('open');
     showToast('تم حفظ الإعدادات');
     if (state.connected) {
-      disconnectOfuq(false);
-      setTimeout(connectOfuq, 400);
+      disconnectAll(false);
+      setTimeout(connectOfuq, 350);
     }
   };
 })();

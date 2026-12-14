@@ -208,8 +208,8 @@
       </div>
 
       <div class="field">
-        <label>مفتاح Gemini API (يدعم AQ. و AIzaSy تلقائياً)</label>
-        <input id="inpApiKey" type="password" dir="ltr" placeholder="AQ.Ab8RN6... أو AIzaSy..." />
+        <label>مفتاح API (يدعم xai- و gsk_ و AIzaSy تلقائياً)</label>
+        <input id="inpApiKey" type="password" dir="ltr" placeholder="xai-... أو gsk_... أو AIzaSy..." />
       </div>
 
       <div class="field">
@@ -234,7 +234,7 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'ofuq_config_v3';
+  const STORAGE_KEY = 'ofuq_config_v5';
   const MEMORY_KEY = 'ofuq_memories_v1';
 
   const defaultConfig = { apiKey: '', silenceMin: 25 };
@@ -300,7 +300,6 @@ ${memText}
 - ابدأ كل رد بأحد هذه الوسوم بين قوسين مربعين لتغيير تعبير عينيك: [CALM] أو [WITTY] أو [THINKING] أو [SLEEPY]. وإذا أردت حفظ معلومة مهمة جديدة عن أبو محمد (ولست في وضع الضيف)، أضف بنهاية الرد: [MEM: المعلومة باختصار].`;
   }
 
-  // Subtle Web Audio UI SFX
   let sfxCtx = null;
   function playTone(freq, dur = 0.14, type = 'sine', vol = 0.06, slideTo = null) {
     try {
@@ -322,7 +321,6 @@ ${memText}
   function sfxSleep() { playTone(440, 0.28, 'sine', 0.05, 210); }
   function sfxGuest(on) { playTone(on ? 480 : 380, 0.2, 'triangle', 0.05, on ? 680 : 500); }
 
-  // HUD Canvas Renderer
   const canvas = document.getElementById('hudCanvas');
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, DPR = 1;
@@ -524,7 +522,7 @@ ${memText}
   });
 
   // =========================================================
-  // SMART API ROUTER (Supports both AQ. Vertex Express & AIzaSy)
+  // UNIVERSAL AI ROUTER (xAI Grok + Groq + Gemini)
   // =========================================================
   let recognition = null;
   let shouldListen = false;
@@ -602,35 +600,83 @@ ${memText}
     if (userText.includes('هذا ضيف')) setGuestMode(true, false);
     if (userText.includes('عادت وعدنا')) setGuestMode(false, false);
 
-    chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+    chatHistory.push({ role: 'user', content: userText });
     if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
 
     const key = config.apiKey.trim();
-    const isVertexKey = key.startsWith('AQ.');
-    const endpoint = isVertexKey
-      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`
-      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+    let reply = '';
 
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-          contents: chatHistory,
-          generationConfig: { temperature: 0.85, maxOutputTokens: 250 }
-        })
-      });
+      if (key.startsWith('xai-')) {
+        // xAI Grok API
+        const res = await fetch('https://api.x.ai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: 'grok-3-mini',
+            messages: [{ role: 'system', content: buildSystemPrompt() }, ...chatHistory],
+            temperature: 0.85,
+            max_tokens: 250
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(`خطأ Grok: ${data.error?.message || data.error || res.status}`);
+          return;
+        }
+        reply = data.choices?.[0]?.message?.content || '';
+      } else if (key.startsWith('gsk_')) {
+        // Groq API
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [{ role: 'system', content: buildSystemPrompt() }, ...chatHistory],
+            temperature: 0.85,
+            max_tokens: 250
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(`خطأ Groq: ${data.error?.message || res.status}`);
+          return;
+        }
+        reply = data.choices?.[0]?.message?.content || '';
+      } else {
+        // Gemini API
+        const geminiContents = chatHistory.map(m => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }]
+        }));
+        const endpoint = key.startsWith('AQ.')
+          ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`
+          : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
 
-      const data = await res.json();
-      if (!res.ok) {
-        const msg = data.error?.message || `خطأ ${res.status}`;
-        showToast(`خطأ من جوجل: ${msg}`);
-        return;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+            contents: geminiContents,
+            generationConfig: { temperature: 0.85, maxOutputTokens: 250 }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(`خطأ جوجل: ${data.error?.message || res.status}`);
+          return;
+        }
+        reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
       }
 
-      let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+      chatHistory.push({ role: 'assistant', content: reply });
 
       const moodMatch = reply.match(/\[(CALM|WITTY|THINKING|SLEEPY)\]/i);
       if (moodMatch) {

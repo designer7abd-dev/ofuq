@@ -49,206 +49,99 @@
       transition: background 0.6s ease;
     }
 
-    #hudCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
+    #hudCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
     .top-bar {
-      position: fixed;
-      top: env(safe-area-inset-top, 12px);
-      left: 0; right: 0;
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 10;
-      pointer-events: none;
+      position: fixed; top: env(safe-area-inset-top, 12px); left: 0; right: 0;
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+      z-index: 10; pointer-events: none;
     }
 
     .brand { display: flex; align-items: center; gap: 10px; }
-
-    .status-dot {
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      background: #4B5563;
-      box-shadow: 0 0 8px rgba(75, 85, 99, 0.6);
-      transition: all 0.4s ease;
-    }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #4B5563; transition: all 0.4s ease; }
     .status-dot.online { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-    .status-dot.connecting { background: #F59E0B; animation: pulseDot 1s infinite; }
-
-    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
     .brand-title { font-weight: 700; font-size: 1rem; color: var(--text); }
     .brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--accent); opacity: 0.85; letter-spacing: 1.5px; }
 
-    .telemetry-right {
-      display: flex; align-items: center; gap: 10px;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted);
-    }
-
+    .telemetry-right { display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); }
     .mode-badge {
-      padding: 3px 10px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--accent-dim); color: var(--accent);
-      font-size: 0.68rem; letter-spacing: 1px; font-weight: 600; transition: all 0.4s ease;
+      padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--accent-dim); color: var(--accent); font-size: 0.68rem; letter-spacing: 1px; font-weight: 600;
     }
 
     .subtitle-box {
-      position: fixed;
-      bottom: calc(env(safe-area-inset-bottom, 12px) + 92px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(90vw, 480px);
-      text-align: center;
-      font-size: 0.92rem;
-      line-height: 1.6;
-      color: var(--text);
-      background: rgba(10, 12, 16, 0.72);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 16px;
-      backdrop-filter: blur(10px);
-      z-index: 12;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
+      position: fixed; bottom: calc(env(safe-area-inset-bottom, 12px) + 92px); left: 50%; transform: translateX(-50%);
+      width: min(90vw, 480px); text-align: center; font-size: 0.92rem; line-height: 1.6;
+      color: var(--text); background: rgba(10, 12, 16, 0.78); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 16px; backdrop-filter: blur(10px);
+      z-index: 12; opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
     }
     .subtitle-box.show { opacity: 1; }
 
     .toast {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 12px) + 64px);
-      left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.35s ease;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      position: fixed; top: calc(env(safe-area-inset-top, 12px) + 64px); left: 50%;
+      transform: translateX(-50%) translateY(-10px); background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 16px; border-radius: 16px; font-size: 0.8rem;
+      opacity: 0; pointer-events: none; transition: all 0.35s ease; z-index: 20;
+      backdrop-filter: blur(12px); max-width: 92vw; text-align: center; line-height: 1.4;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .dock-wrapper {
-      position: fixed;
-      bottom: calc(env(safe-area-inset-bottom, 12px) + 16px);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 15;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      width: min(94vw, 440px);
+      position: fixed; bottom: calc(env(safe-area-inset-bottom, 12px) + 16px); left: 50%; transform: translateX(-50%);
+      z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(94vw, 440px);
     }
 
     .text-bar {
-      display: none;
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 6px 8px;
-      gap: 8px;
-      backdrop-filter: blur(16px);
+      display: none; width: 100%; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 6px 8px; gap: 8px; backdrop-filter: blur(16px);
     }
     .text-bar.open { display: flex; }
-
-    .text-bar input {
-      flex: 1; background: transparent; border: none; color: var(--text);
-      font-family: 'Cairo', sans-serif; font-size: 0.9rem; padding: 6px 8px; outline: none;
-    }
-
-    .text-bar button {
-      background: var(--accent); color: #07080A; border: none; border-radius: 10px;
-      padding: 6px 14px; font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer;
-    }
+    .text-bar input { flex: 1; background: transparent; border: none; color: var(--text); font-family: 'Cairo', sans-serif; font-size: 0.9rem; padding: 6px 8px; outline: none; }
+    .text-bar button { background: var(--accent); color: #07080A; border: none; border-radius: 10px; padding: 6px 14px; font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer; }
 
     .dock {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--panel); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 24px; backdrop-filter: blur(16px);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      background: var(--panel); border: 1px solid var(--border); padding: 8px 12px;
+      border-radius: 24px; backdrop-filter: blur(16px); box-shadow: 0 12px 32px rgba(0,0,0,0.6);
     }
 
     .dock-btn {
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 1px solid transparent; background: rgba(255,255,255,0.03);
-      color: var(--muted); display: flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid transparent;
+      background: rgba(255,255,255,0.03); color: var(--muted); display: flex; align-items: center; justify-content: center;
       cursor: pointer; transition: all 0.25s ease;
     }
     .dock-btn:active { transform: scale(0.92); }
     .dock-btn.active { color: var(--accent); border-color: var(--border); background: var(--accent-dim); }
     .dock-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-    .dock-btn.primary {
-      width: 54px; height: 54px;
-      background: var(--accent-dim); border: 1.5px solid var(--accent); color: var(--accent);
-      box-shadow: 0 0 20px var(--accent-glow);
-    }
+    .dock-btn.primary { width: 54px; height: 54px; background: var(--accent-dim); border: 1.5px solid var(--accent); color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
     .dock-btn.primary.connected { background: var(--accent); color: #07080A; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(8px); z-index: 30; display: none;
-      align-items: flex-end; justify-content: center;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 30; display: none; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      width: min(100vw, 480px); max-height: 88vh; overflow-y: auto;
-      background: #0D0F14; border: 1px solid var(--border); border-bottom: none;
-      border-radius: 26px 26px 0 0; padding: 22px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
-      color: var(--text); animation: slideUp 0.3s ease;
+      width: min(100vw, 480px); max-height: 88vh; overflow-y: auto; background: #0D0F14;
+      border: 1px solid var(--border); border-bottom: none; border-radius: 26px 26px 0 0;
+      padding: 22px 20px calc(env(safe-area-inset-bottom, 16px) + 20px); color: var(--text);
     }
-
-    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
     .modal-header h2 { font-size: 1.1rem; color: var(--accent); }
     .close-btn { background: rgba(255,255,255,0.06); border: none; color: var(--text); width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
 
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
     .field input, .field select {
-      width: 100%; background: #141821; border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 12px; padding: 10px 12px; color: var(--text);
-      font-family: 'Cairo', sans-serif; font-size: 0.88rem; outline: none;
+      width: 100%; background: #141821; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+      padding: 10px 12px; color: var(--text); font-family: 'Cairo', sans-serif; font-size: 0.88rem; outline: none;
     }
-    .field input[dir="ltr"], .field select[dir="ltr"] { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
-    .field input:focus, .field select:focus { border-color: var(--accent); }
-    .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .save-btn {
-      width: 100%; background: var(--accent); color: #07080A; border: none; border-radius: 14px;
-      padding: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 6px;
-    }
+    .field input[dir="ltr"] { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+    .save-btn { width: 100%; background: var(--accent); color: #07080A; border: none; border-radius: 14px; padding: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 6px; }
 
     .memory-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
     .memory-list { max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .memory-item {
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 10px; padding: 8px 10px; font-size: 0.8rem;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
+    .memory-item { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .memory-del { background: none; border: none; color: #EF4444; cursor: pointer; font-size: 0.85rem; padding: 2px 6px; }
   </style>
 </head>
@@ -315,44 +208,19 @@
       </div>
 
       <div class="field">
-        <label>مفتاح Gemini API (من Google AI Studio)</label>
-        <input id="inpApiKey" type="password" dir="ltr" placeholder="AIzaSy..." />
+        <label>مفتاح Gemini API (يدعم AQ. و AIzaSy تلقائياً)</label>
+        <input id="inpApiKey" type="password" dir="ltr" placeholder="AQ.Ab8RN6... أو AIzaSy..." />
       </div>
 
       <div class="field">
-        <label>محرك الاتصال (اختر المضمون إذا ظهر كود 1006)</label>
-        <select id="inpEngine">
-          <option value="hybrid">المحرك الهجين المضمون (يعمل 100% بدون مشاكل WebSocket)</option>
-          <option value="live">المحرك الصوتي المباشر (Gemini Live WebSocket)</option>
+        <label>مؤقت المبادرة بعد الصمت</label>
+        <select id="inpSilence">
+          <option value="0">مغلق</option>
+          <option value="2">دقيقتين (للتجربة)</option>
+          <option value="15">15 دقيقة</option>
+          <option value="25" selected>25 دقيقة (مثالي للشغل)</option>
+          <option value="45">45 دقيقة</option>
         </select>
-        <div class="hint">المحرك الهجين يتصل عبر HTTPS القياسي ويقرأ الرد بصوت عربي مع إظهار النص عالشاشة.</div>
-      </div>
-
-      <div class="row-2">
-        <div class="field">
-          <label>نبرة الصوت (Live)</label>
-          <select id="inpVoice" dir="ltr">
-            <option value="Charon">Charon (وقور وعميق)</option>
-            <option value="Orus">Orus (رجولي هادئ)</option>
-            <option value="Fenrir">Fenrir (قوي وحازم)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>مؤقت المبادرة بعد الصمت</label>
-          <select id="inpSilence">
-            <option value="0">مغلق</option>
-            <option value="2">دقيقتين (للتجربة)</option>
-            <option value="15">15 دقيقة</option>
-            <option value="25" selected>25 دقيقة</option>
-            <option value="45">45 دقيقة</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>اسم النموذج (للمحرك المباشر Live)</label>
-        <input id="inpModel" type="text" dir="ltr" value="gemini-2.0-flash-live-001" />
       </div>
 
       <button id="btnSaveSettings" class="save-btn">حفظ الإعدادات</button>
@@ -366,24 +234,16 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'ofuq_config_v2';
+  const STORAGE_KEY = 'ofuq_config_v3';
   const MEMORY_KEY = 'ofuq_memories_v1';
 
-  const defaultConfig = {
-    apiKey: '',
-    engine: 'hybrid',
-    voice: 'Charon',
-    silenceMin: 25,
-    model: 'gemini-2.0-flash-live-001'
-  };
-
+  const defaultConfig = { apiKey: '', silenceMin: 25 };
   let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
   let memories = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
   let chatHistory = [];
 
   const state = {
     connected: false,
-    connecting: false,
     guestMode: false,
     sleepMode: false,
     mood: 'CALM',
@@ -407,17 +267,13 @@
     'ذكّره بلطف ورصانة بأخذ استراحة قصيرة لظهره وعيونه أو ورد القرآن والقراءة.'
   ];
 
-  function buildSystemPrompt(forHybrid = false) {
+  function buildSystemPrompt() {
     const now = new Date();
     const timeStr = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
     const dateStr = now.toLocaleDateString('ar-SY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const memText = memories.length
       ? memories.map((m, i) => `${i + 1}. ${m}`).join('\n')
       : 'لا توجد ملاحظات سابقة بعد.';
-
-    const tagRule = forHybrid
-      ? `\n### تنسيق الرد (إلزامي):\nابدأ كل رد بأحد هذه الوسوم بين قوسين مربعين لتغيير تعبير عينيك على الشاشة: [CALM] أو [WITTY] أو [THINKING] أو [SLEEPY]. وإذا أردت حفظ معلومة مهمة جديدة عن أبو محمد (ولست في وضع الضيف)، أضف في نهاية الرد: [MEM: المعلومة باختصار].`
-      : '';
 
     return `أنت "أُفُق"، كيان ذكي ورفيق مكتبي وقور، مصمم خصيصاً لصاحب المكتب. مهمتك أن تكون شريكاً حقيقياً في السهر والعمل، تكسر عزلة الساعات الطويلة أمام الشاشة بأسلوب رجولي، رزين، وذكي، بعيداً تماماً عن التهريج، السطحية، أو المياعة.
 الوقت الحالي: ${dateStr}، الساعة ${timeStr}.
@@ -437,10 +293,11 @@ ${memText}
 2. إذا سمعت "عادت وعدنا": عد للتعامل مع أبو محمد بشخصيتك المعتادة وعلّق بجملة ذكية هادئة عن العودة.
 3. إذا طلب الصمت ("هدوء" أو "نام"): قل "أبشر، سكتنا.. خد راحتك".
 
-### دستور الأسلوب:
+### دستور الأسلوب وتنسيق الرد:
 - الرزانة والجدية الساخرة (Dry Humor): متزن ورجولي، يُمنع التمايع. فكاهتك ذكية وجدية في ظاهرها وساخرة بلطف في باطنها (مثل: "ارحم حالك وارحمني يا ابن الحلال").
 - اجعل ردودك قصيرة، مركزة، وذات وقع قوي (جملتان إلى ثلاث جمل عادةً).
-- تحدث باللهجة الشامية الطبيعية المهذبة وامزجها بالفصحى الجزلة عند اللزوم.${tagRule}`;
+- تحدث باللهجة الشامية الطبيعية المهذبة وامزجها بالفصحى الجزلة عند اللزوم.
+- ابدأ كل رد بأحد هذه الوسوم بين قوسين مربعين لتغيير تعبير عينيك: [CALM] أو [WITTY] أو [THINKING] أو [SLEEPY]. وإذا أردت حفظ معلومة مهمة جديدة عن أبو محمد (ولست في وضع الضيف)، أضف بنهاية الرد: [MEM: المعلومة باختصار].`;
   }
 
   // Subtle Web Audio UI SFX
@@ -667,7 +524,7 @@ ${memText}
   });
 
   // =========================================================
-  // HYBRID ENGINE (HTTPS REST API + Web Speech Recognition & TTS)
+  // SMART API ROUTER (Supports both AQ. Vertex Express & AIzaSy)
   // =========================================================
   let recognition = null;
   let shouldListen = false;
@@ -682,7 +539,7 @@ ${memText}
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'ar-SA';
     utter.rate = 0.98;
-    utter.pitch = 0.85; // Deeper, calmer tone
+    utter.pitch = 0.85;
 
     const voices = window.speechSynthesis.getVoices();
     const arVoice = voices.find(v => v.lang.startsWith('ar') && (v.name.includes('Male') || v.name.includes('Hamed') || v.name.includes('Naayf') || v.name.includes('Maged')))
@@ -696,9 +553,7 @@ ${memText}
     utter.onend = () => {
       state.isSpeaking = false;
       state.lastActivity = Date.now();
-      if (shouldListen && state.connected && !state.sleepMode) {
-        setTimeout(startSpeechRec, 250);
-      }
+      if (shouldListen && state.connected && !state.sleepMode) setTimeout(startSpeechRec, 250);
     };
     utter.onerror = () => {
       state.isSpeaking = false;
@@ -722,13 +577,11 @@ ${memText}
         const transcript = e.results[0][0].transcript.trim();
         if (transcript) {
           state.micLevel = 0.85;
-          handleUserMessageHybrid(transcript);
+          handleUserMessage(transcript);
         }
       };
       recognition.onend = () => {
-        if (shouldListen && state.connected && !state.sleepMode && !state.isSpeaking) {
-          setTimeout(startSpeechRec, 300);
-        }
+        if (shouldListen && state.connected && !state.sleepMode && !state.isSpeaking) setTimeout(startSpeechRec, 300);
       };
       recognition.onerror = (ev) => {
         if (ev.error === 'not-allowed') {
@@ -740,26 +593,30 @@ ${memText}
     } catch {}
   }
 
-  async function handleUserMessageHybrid(userText) {
+  async function handleUserMessage(userText) {
     state.lastActivity = Date.now();
     const sub = document.getElementById('subtitleBox');
     sub.textContent = `أنت: ${userText}`;
     sub.classList.add('show');
 
-    // Instant voice keyword checks
     if (userText.includes('هذا ضيف')) setGuestMode(true, false);
     if (userText.includes('عادت وعدنا')) setGuestMode(false, false);
 
     chatHistory.push({ role: 'user', parts: [{ text: userText }] });
     if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
 
+    const key = config.apiKey.trim();
+    const isVertexKey = key.startsWith('AQ.');
+    const endpoint = isVertexKey
+      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`
+      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
-      const res = await fetch(url, {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: buildSystemPrompt(true) }] },
+          systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
           contents: chatHistory,
           generationConfig: { temperature: 0.85, maxOutputTokens: 250 }
         })
@@ -775,7 +632,6 @@ ${memText}
       let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
       chatHistory.push({ role: 'model', parts: [{ text: reply }] });
 
-      // Parse Mood Tag
       const moodMatch = reply.match(/\[(CALM|WITTY|THINKING|SLEEPY)\]/i);
       if (moodMatch) {
         state.mood = moodMatch[1].toUpperCase();
@@ -783,7 +639,6 @@ ${memText}
         reply = reply.replace(moodMatch[0], '').trim();
       }
 
-      // Parse Memory Tag
       const memMatch = reply.match(/\[MEM:\s*(.*?)\]/i);
       if (memMatch) {
         if (!state.guestMode && memMatch[1]) addMemory(memMatch[1].trim());
@@ -798,182 +653,31 @@ ${memText}
 
       speakArabic(reply);
     } catch (err) {
-      showToast('تعذر الاتصال بالإنترنت — شغّل VPN إذا لزم');
+      showToast('تعذر الاتصال — تأكد من الإنترنت أو شغّل VPN');
     }
-  }
-
-  // =========================================================
-  // LIVE WEBSOCKET ENGINE (Optional Direct Audio)
-  // =========================================================
-  let ws = null, audioCtx = null, micStream = null, workletNode = null, nextPlayTime = 0, activeSources = [];
-
-  const workletCode = `
-    class PCMDownsampler extends AudioWorkletProcessor {
-      constructor() { super(); this.buffer = []; this.ratio = sampleRate / 16000; this.phase = 0; }
-      process(inputs) {
-        const ch = inputs[0]?.[0];
-        if (!ch) return true;
-        let sumSq = 0;
-        for (let i = 0; i < ch.length; i++) sumSq += ch[i] * ch[i];
-        let idx = this.phase;
-        while (idx < ch.length) {
-          const s = Math.max(-1, Math.min(1, ch[Math.floor(idx)]));
-          this.buffer.push(s < 0 ? s * 0x8000 : s * 0x7FFF);
-          idx += this.ratio;
-        }
-        this.phase = idx - ch.length;
-        if (this.buffer.length >= 1600) {
-          const out = new Int16Array(this.buffer.splice(0, 1600));
-          this.port.postMessage({ pcm: out.buffer, rms: Math.sqrt(sumSq / ch.length) }, [out.buffer]);
-        }
-        return true;
-      }
-    }
-    registerProcessor('pcm-downsampler', PCMDownsampler);
-  `;
-
-  function arrayBufferToBase64(buffer) {
-    const bytes = new Uint8Array(buffer);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    return btoa(binary);
-  }
-  function base64ToInt16(base64) {
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return new Int16Array(bytes.buffer);
-  }
-  function stopAllPlayback() {
-    activeSources.forEach(s => { try { s.stop(); } catch {} });
-    activeSources = [];
-    if (audioCtx) nextPlayTime = audioCtx.currentTime;
-    state.isSpeaking = false;
-  }
-  function schedulePCMPlayback(base64Data) {
-    if (!audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const int16 = base64ToInt16(base64Data);
-    const float32 = new Float32Array(int16.length);
-    for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
-    state.isSpeaking = true;
-    state.lastActivity = Date.now();
-    const buffer = audioCtx.createBuffer(1, float32.length, 24000);
-    buffer.copyToChannel(float32, 0);
-    const src = audioCtx.createBufferSource();
-    src.buffer = buffer; src.connect(audioCtx.destination);
-    const now = audioCtx.currentTime;
-    if (nextPlayTime < now) nextPlayTime = now + 0.04;
-    src.start(nextPlayTime);
-    nextPlayTime += buffer.duration;
-    activeSources.push(src);
-    src.onended = () => {
-      activeSources = activeSources.filter(x => x !== src);
-      if (activeSources.length === 0) state.isSpeaking = false;
-    };
-  }
-
-  async function connectLiveWS() {
-    state.connecting = true;
-    updateStatusUI('connecting');
-    try {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      await audioCtx.resume();
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      const blobUrl = URL.createObjectURL(new Blob([workletCode], { type: 'application/javascript' }));
-      await audioCtx.audioWorklet.addModule(blobUrl);
-      URL.revokeObjectURL(blobUrl);
-      const source = audioCtx.createMediaStreamSource(micStream);
-      workletNode = new AudioWorkletNode(audioCtx, 'pcm-downsampler');
-      source.connect(workletNode);
-
-      workletNode.port.onmessage = (ev) => {
-        if (!state.connected || state.sleepMode || !ws || ws.readyState !== 1) return;
-        const { pcm, rms } = ev.data;
-        state.micLevel = Math.max(state.micLevel, Math.min(1, rms * 5));
-        if (rms > 0.025) state.lastActivity = Date.now();
-        ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: arrayBufferToBase64(pcm) }] } }));
-      };
-
-      const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.BidiGenerateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
-      ws = new WebSocket(wsUrl);
-
-      ws.onopen = () => {
-        ws.send(JSON.stringify({
-          setup: {
-            model: `models/${config.model.trim()}`,
-            generationConfig: {
-              responseModalities: ['AUDIO'],
-              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: config.voice } } }
-            },
-            systemInstruction: { parts: [{ text: buildSystemPrompt(false) }] }
-          }
-        }));
-      };
-
-      ws.onmessage = async (event) => {
-        let raw = event.data instanceof Blob ? await event.data.text() : event.data;
-        let data; try { data = JSON.parse(raw); } catch { return; }
-        if (data.setupComplete) {
-          state.connecting = false; state.connected = true; state.lastActivity = Date.now();
-          sfxWake(); updateStatusUI('online');
-          showToast('أُفُق متصل صوتياً ويسمعك يا أبو محمد');
-          return;
-        }
-        if (data.serverContent) {
-          if (data.serverContent.interrupted) stopAllPlayback();
-          const parts = data.serverContent.modelTurn?.parts || [];
-          for (const p of parts) if (p.inlineData?.data) schedulePCMPlayback(p.inlineData.data);
-        }
-      };
-
-      ws.onclose = (ev) => {
-        disconnectAll(false);
-        if (ev.code === 1006) {
-          showToast('كود 1006: جاري التحويل للمحرك الهجين المضمون تلقائياً...');
-          config.engine = 'hybrid';
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-          setTimeout(connectHybrid, 700);
-        }
-      };
-    } catch (err) {
-      disconnectAll(false);
-      showToast('تأكد من صلاحية المايكروفون');
-    }
-  }
-
-  function connectHybrid() {
-    state.connected = true;
-    state.connecting = false;
-    state.lastActivity = Date.now();
-    shouldListen = true;
-    sfxWake();
-    updateStatusUI('online');
-    showToast('أُفُق جاهز ويسمعك يا أبو محمد');
-    startSpeechRec();
   }
 
   function connectOfuq() {
     if (!config.apiKey.trim()) {
-      showToast('ضع مفتاح Gemini API في الإعدادات أولاً');
+      showToast('ضع مفتاح API في الإعدادات أولاً');
       openSettings();
       return;
     }
-    if (config.engine === 'live') connectLiveWS();
-    else connectHybrid();
+    state.connected = true;
+    state.lastActivity = Date.now();
+    shouldListen = true;
+    sfxWake();
+    updateStatusUI('online');
+    showToast('أُفُق متصل ويسمعك يا أبو محمد');
+    startSpeechRec();
   }
 
   function disconnectAll(showMsg = true) {
     state.connected = false;
-    state.connecting = false;
     shouldListen = false;
     if (recognition) { try { recognition.abort(); } catch {} recognition = null; }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    stopAllPlayback();
-    if (ws) { try { ws.close(1000); } catch {} ws = null; }
-    if (workletNode) { try { workletNode.disconnect(); } catch {} workletNode = null; }
-    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-    if (audioCtx) { try { audioCtx.close(); } catch {} audioCtx = null; }
+    state.isSpeaking = false;
     document.getElementById('subtitleBox').classList.remove('show');
     updateStatusUI('offline');
     if (showMsg) showToast('تم إيقاف أُفُق');
@@ -982,14 +686,9 @@ ${memText}
   function sendTextToOfuq(text) {
     if (!state.connected) { showToast('شغّل أُفُق أولاً من زر التشغيل'); return; }
     if (state.sleepMode) setSleepMode(false);
-    if (config.engine === 'hybrid') {
-      handleUserMessageHybrid(text);
-    } else if (ws && ws.readyState === 1) {
-      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: true } }));
-    }
+    handleUserMessage(text);
   }
 
-  // Modes & Memory
   function setGuestMode(active, notify = true) {
     state.guestMode = active;
     document.body.classList.toggle('guest-mode', active);
@@ -1007,14 +706,14 @@ ${memText}
     if (active) {
       if (recognition) { try { recognition.abort(); } catch {} }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      stopAllPlayback();
+      state.isSpeaking = false;
       sfxSleep();
       showToast('وضع الصمت — المس الشاشة لإيقاظ أُفُق');
     } else {
       state.lastActivity = Date.now();
       sfxWake();
       showToast('أُفُق صاحي معك');
-      if (config.engine === 'hybrid') startSpeechRec();
+      startSpeechRec();
     }
     updateModeBadge();
   }
@@ -1064,7 +763,6 @@ ${memText}
     });
   }
 
-  // UI Wiring
   const statusDot = document.getElementById('statusDot');
   const modeBadge = document.getElementById('modeBadge');
   const btnPower = document.getElementById('btnPower');
@@ -1075,18 +773,18 @@ ${memText}
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3400);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4500);
   }
 
   function updateModeBadge() {
-    if (!state.connected) { modeBadge.textContent = state.connecting ? 'LINKING...' : 'STANDBY'; return; }
+    if (!state.connected) { modeBadge.textContent = 'STANDBY'; return; }
     if (state.sleepMode) modeBadge.textContent = 'SLEEP';
     else if (state.guestMode) modeBadge.textContent = 'GUEST MODE';
     else modeBadge.textContent = state.mood;
   }
 
   function updateStatusUI(status) {
-    statusDot.className = 'status-dot ' + (status === 'online' ? 'online' : status === 'connecting' ? 'connecting' : '');
+    statusDot.className = 'status-dot ' + (status === 'online' ? 'online' : '');
     btnPower.classList.toggle('connected', status === 'online');
     updateModeBadge();
   }
@@ -1097,7 +795,7 @@ ${memText}
   updateClock();
   setInterval(updateClock, 15000);
 
-  btnPower.onclick = () => state.connected || state.connecting ? disconnectAll() : connectOfuq();
+  btnPower.onclick = () => state.connected ? disconnectAll() : connectOfuq();
   document.getElementById('btnGuest').onclick = () => setGuestMode(!state.guestMode, true);
   document.getElementById('btnSleep').onclick = () => setSleepMode(!state.sleepMode);
   document.getElementById('btnNudge').onclick = () => {
@@ -1123,10 +821,7 @@ ${memText}
   const modal = document.getElementById('settingsModal');
   function openSettings() {
     document.getElementById('inpApiKey').value = config.apiKey;
-    document.getElementById('inpEngine').value = config.engine;
-    document.getElementById('inpVoice').value = config.voice;
     document.getElementById('inpSilence').value = String(config.silenceMin);
-    document.getElementById('inpModel').value = config.model;
     renderMemories();
     modal.classList.add('open');
   }
@@ -1137,17 +832,14 @@ ${memText}
   document.getElementById('btnSaveSettings').onclick = () => {
     config = {
       apiKey: document.getElementById('inpApiKey').value.trim(),
-      engine: document.getElementById('inpEngine').value,
-      voice: document.getElementById('inpVoice').value,
-      silenceMin: Number(document.getElementById('inpSilence').value),
-      model: document.getElementById('inpModel').value.trim() || defaultConfig.model
+      silenceMin: Number(document.getElementById('inpSilence').value)
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
     modal.classList.remove('open');
     showToast('تم حفظ الإعدادات');
     if (state.connected) {
       disconnectAll(false);
-      setTimeout(connectOfuq, 350);
+      setTimeout(connectOfuq, 300);
     }
   };
 })();

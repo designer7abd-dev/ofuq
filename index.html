@@ -208,8 +208,8 @@
       </div>
 
       <div class="field">
-        <label>مفتاح API (يدعم xai- و gsk_ و AIzaSy تلقائياً)</label>
-        <input id="inpApiKey" type="password" dir="ltr" placeholder="xai-... أو gsk_... أو AIzaSy..." />
+        <label>مفتاح API (يدعم GitHub ghp_ و OpenRouter و Groq و Gemini)</label>
+        <input id="inpApiKey" type="password" dir="ltr" placeholder="ghp_... أو sk-or-... أو gsk_..." />
       </div>
 
       <div class="field">
@@ -234,7 +234,7 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'ofuq_config_v5';
+  const STORAGE_KEY = 'ofuq_config_v6';
   const MEMORY_KEY = 'ofuq_memories_v1';
 
   const defaultConfig = { apiKey: '', silenceMin: 25 };
@@ -522,7 +522,7 @@ ${memText}
   });
 
   // =========================================================
-  // UNIVERSAL AI ROUTER (xAI Grok + Groq + Gemini)
+  // UNIVERSAL AI ROUTER (GitHub Models + OpenRouter + Groq + Gemini)
   // =========================================================
   let recognition = null;
   let shouldListen = false;
@@ -607,37 +607,35 @@ ${memText}
     let reply = '';
 
     try {
-      if (key.startsWith('xai-')) {
-        // xAI Grok API
-        const res = await fetch('https://api.x.ai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${key}`
-          },
-          body: JSON.stringify({
-            model: 'grok-3-mini',
-            messages: [{ role: 'system', content: buildSystemPrompt() }, ...chatHistory],
-            temperature: 0.85,
-            max_tokens: 250
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showToast(`خطأ Grok: ${data.error?.message || data.error || res.status}`);
-          return;
-        }
-        reply = data.choices?.[0]?.message?.content || '';
+      let url = '';
+      let model = '';
+      let isOpenAICompat = true;
+
+      if (key.startsWith('ghp_') || key.startsWith('github_pat_')) {
+        url = 'https://models.inference.ai.azure.com/chat/completions';
+        model = 'gpt-4o-mini';
+      } else if (key.startsWith('sk-or-')) {
+        url = 'https://openrouter.ai/api/v1/chat/completions';
+        model = 'meta-llama/llama-3.3-70b-instruct:free';
       } else if (key.startsWith('gsk_')) {
-        // Groq API
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        url = 'https://api.groq.com/openai/v1/chat/completions';
+        model = 'llama-3.3-70b-versatile';
+      } else if (key.startsWith('xai-')) {
+        url = 'https://api.x.ai/v1/chat/completions';
+        model = 'grok-3-mini';
+      } else {
+        isOpenAICompat = false;
+      }
+
+      if (isOpenAICompat) {
+        const res = await fetch(url, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${key}`
           },
           body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
+            model,
             messages: [{ role: 'system', content: buildSystemPrompt() }, ...chatHistory],
             temperature: 0.85,
             max_tokens: 250
@@ -645,20 +643,16 @@ ${memText}
         });
         const data = await res.json();
         if (!res.ok) {
-          showToast(`خطأ Groq: ${data.error?.message || res.status}`);
+          showToast(`خطأ: ${data.error?.message || data.message || res.status}`);
           return;
         }
         reply = data.choices?.[0]?.message?.content || '';
       } else {
-        // Gemini API
         const geminiContents = chatHistory.map(m => ({
           role: m.role === 'assistant' ? 'model' : 'user',
           parts: [{ text: m.content }]
         }));
-        const endpoint = key.startsWith('AQ.')
-          ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`
-          : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

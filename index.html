@@ -50,7 +50,6 @@
       transition: background 0.6s ease;
     }
 
-    /* هالة خلفية سينمائية ناعمة */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -62,7 +61,6 @@
 
     #hudCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-    /* الشريط العلوي البسيط والراقي */
     .top-bar {
       position: fixed;
       top: env(safe-area-inset-top, 14px);
@@ -104,7 +102,6 @@
       transition: all 0.3s ease;
     }
 
-    /* مربع الترجمة الأنيق */
     .subtitle-box {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom, 16px) + 98px);
@@ -128,7 +125,6 @@
     }
     .subtitle-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* الإشعارات العلوية الخفيفة */
     .toast {
       position: fixed;
       top: calc(env(safe-area-inset-top, 14px) + 68px);
@@ -151,7 +147,6 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* شريط التحكم العائم الزجاجي */
     .dock-wrapper {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom, 16px) + 18px);
@@ -242,7 +237,6 @@
       box-shadow: 0 0 28px var(--accent-glow);
     }
 
-    /* نافذة الإعدادات */
     .modal-backdrop {
       position: fixed; inset: 0;
       background: rgba(0,0,0,0.72);
@@ -374,6 +368,11 @@
       </div>
 
       <div class="field">
+        <label>رابط خادم الصوت السوري (Edge-TTS)</label>
+        <input id="inpVoiceUrl" type="text" dir="ltr" placeholder="http://127.0.0.1:8000/speak" />
+      </div>
+
+      <div class="field">
         <label>مؤقت المبادرة بعد الصمت</label>
         <select id="inpSilence">
           <option value="0">مغلق</option>
@@ -395,22 +394,29 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'ofuq_config_v9';
+  const STORAGE_KEY = 'ofuq_config_v10';
   const MEMORY_KEY = 'ofuq_memories_v1';
   const DEFAULT_WORKER_URL = 'https://lucky-paper-5c6d.designer7abd.workers.dev';
+  const DEFAULT_VOICE_URL = 'http://127.0.0.1:8000/speak';
 
-  const defaultConfig = { workerUrl: DEFAULT_WORKER_URL, silenceMin: 25 };
+  const defaultConfig = {
+    workerUrl: DEFAULT_WORKER_URL,
+    voiceUrl: DEFAULT_VOICE_URL,
+    silenceMin: 25
+  };
   let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
   if (!config.workerUrl) config.workerUrl = DEFAULT_WORKER_URL;
+  if (!config.voiceUrl) config.voiceUrl = DEFAULT_VOICE_URL;
 
   let memories = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
   let chatHistory = [];
+  let currentAudio = null;
 
   const state = {
     connected: false,
     guestMode: false,
     sleepMode: false,
-    mood: 'CALM', // CALM | WITTY | LAUGH | THINKING | SLEEPY | SURPRISED
+    mood: 'CALM',
     micLevel: 0,
     aiLevel: 0,
     isSpeaking: false,
@@ -495,7 +501,7 @@ ${memText}
   }
 
   // =========================================================
-  // LUXURY OPTICAL CORE CANVAS (NO CARTOON EYES)
+  // LUXURY OPTICAL CORE CANVAS
   // =========================================================
   const canvas = document.getElementById('hudCanvas');
   const ctx = canvas.getContext('2d');
@@ -523,7 +529,6 @@ ${memText}
     ctx.strokeStyle = rgba(rgb, 0.14);
     ctx.lineWidth = 1.2;
     const pad = 26, len = 18;
-    // زوايا دقيقة هادئة
     const drawCorner = (x, y, dx, dy) => {
       ctx.beginPath();
       ctx.moveTo(x + dx * len, y);
@@ -546,7 +551,6 @@ ${memText}
 
     ctx.translate(cx + state.lookCurrent.x * 10, cy + state.lookCurrent.y * 8 + laughBounce);
 
-    // 1. هالة داخلية ناعمة
     const glow = ctx.createRadialGradient(0, 0, R * 0.15, 0, 0, R * 1.9);
     glow.addColorStop(0, rgba(rgb, state.sleepMode ? 0.08 : 0.28 + energy * 0.28));
     glow.addColorStop(0.45, rgba(rgb, state.sleepMode ? 0.02 : 0.08));
@@ -554,7 +558,6 @@ ${memText}
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, Math.PI * 2); ctx.fill();
 
-    // 2. حلقة خارجية رفيعة مقسّمة كساعة كرونوغراف
     const outerR = R * 1.32;
     ctx.strokeStyle = rgba(rgb, 0.18);
     ctx.lineWidth = 1;
@@ -574,7 +577,6 @@ ${memText}
       ctx.stroke();
     }
 
-    // 3. أقواس عدسة بصرية متحركة (Aperture Arcs)
     const arcSpeed = state.mood === 'THINKING' ? 1.6 : state.mood === 'LAUGH' ? 1.2 : 0.22;
     ctx.lineWidth = 2;
     ctx.strokeStyle = rgba(rgb, 0.65 + energy * 0.3);
@@ -585,7 +587,6 @@ ${memText}
       ctx.stroke();
     }
 
-    // 4. حلقة داخلية عكسية متقطعة
     ctx.save();
     ctx.setLineDash([4, 7]);
     ctx.strokeStyle = rgba(rgb, 0.32);
@@ -595,7 +596,6 @@ ${memText}
     ctx.stroke();
     ctx.restore();
 
-    // 5. النواة المركزية (Fluid Reactive Ring)
     const coreR = R * (0.48 + energy * 0.14);
     ctx.save();
     ctx.beginPath();
@@ -627,7 +627,6 @@ ${memText}
     ctx.stroke();
     ctx.restore();
 
-    // 6. نقطة بؤرية فائقة النقاء بالمنتصف
     ctx.fillStyle = '#FFFFFF';
     ctx.globalAlpha = state.sleepMode ? 0.2 : 0.85;
     ctx.beginPath();
@@ -653,7 +652,7 @@ ${memText}
       for (let i = 0; i <= steps; i++) {
         const p = i / steps;
         const x = cx - width / 2 + p * width;
-        const envelope = Math.sin(p * Math.PI); // تلاشي ناعم عند الأطراف
+        const envelope = Math.sin(p * Math.PI);
         const wave = Math.sin(p * Math.PI * (3 + l) + t * speed) * ampBase * envelope;
         if (i === 0) ctx.moveTo(x, y + wave); else ctx.lineTo(x, y + wave);
       }
@@ -707,7 +706,7 @@ ${memText}
   });
 
   // =========================================================
-  // VOICE & CLOUDFLARE WORKER LOGIC
+  // SYRIAN VOICE (EDGE-TTS) + BROWSER FALLBACK
   // =========================================================
   let recognition = null;
   let shouldListen = false;
@@ -724,13 +723,63 @@ ${memText}
     return arVoices[0];
   }
 
-  function speakArabic(text) {
+  async function speakArabic(text) {
     const sub = document.getElementById('subtitleBox');
     sub.textContent = text;
     sub.classList.add('show');
 
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    // 1. محاولة صوت ليث السوري من السيرفر (المحلي أو السحابي)
+    try {
+      const res = await fetch(config.voiceUrl.trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: text,
+          voice: 'ar-SY-LaithNeural',
+          rate: state.mood === 'LAUGH' ? '+6%' : '+0%',
+          pitch: state.mood === 'LAUGH' ? '+4Hz' : '-2Hz'
+        })
+      });
+
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentAudio = audio;
+
+        audio.onplay = () => {
+          state.isSpeaking = true;
+          if (recognition) { try { recognition.stop(); } catch {} }
+        };
+        audio.onended = () => {
+          state.isSpeaking = false;
+          state.lastActivity = Date.now();
+          URL.revokeObjectURL(url);
+          if (state.mood === 'LAUGH') {
+            setTimeout(() => { if (!state.isSpeaking) { state.mood = 'CALM'; updateModeBadge(); } }, 1800);
+          }
+          if (shouldListen && state.connected && !state.sleepMode) setTimeout(startSpeechRec, 250);
+        };
+        audio.onerror = () => {
+          state.isSpeaking = false;
+          if (shouldListen && state.connected && !state.sleepMode) startSpeechRec();
+        };
+
+        await audio.play();
+        return;
+      }
+    } catch (e) {
+      // لو السيرفر مسكّر، بيكمل تلقائياً لصوت المتصفح
+    }
+
+    // 2. احتياطي بصوت المتصفح
     if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     const chosenVoice = pickBestArabicVoice();
     if (chosenVoice) {
@@ -871,6 +920,7 @@ ${memText}
   function disconnectAll(showMsg = true) {
     state.connected = false;
     shouldListen = false;
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
     if (recognition) { try { recognition.abort(); } catch {} recognition = null; }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     state.isSpeaking = false;
@@ -900,6 +950,7 @@ ${memText}
     document.body.classList.toggle('sleep-mode', active);
     document.getElementById('btnSleep').classList.toggle('active', active);
     if (active) {
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
       if (recognition) { try { recognition.abort(); } catch {} }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       state.isSpeaking = false;
@@ -1017,6 +1068,7 @@ ${memText}
   const modal = document.getElementById('settingsModal');
   function openSettings() {
     document.getElementById('inpWorkerUrl').value = config.workerUrl;
+    document.getElementById('inpVoiceUrl').value = config.voiceUrl;
     document.getElementById('inpSilence').value = String(config.silenceMin);
     renderMemories();
     modal.classList.add('open');
@@ -1028,6 +1080,7 @@ ${memText}
   document.getElementById('btnSaveSettings').onclick = () => {
     config = {
       workerUrl: document.getElementById('inpWorkerUrl').value.trim() || DEFAULT_WORKER_URL,
+      voiceUrl: document.getElementById('inpVoiceUrl').value.trim() || DEFAULT_VOICE_URL,
       silenceMin: Number(document.getElementById('inpSilence').value)
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));

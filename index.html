@@ -208,8 +208,8 @@
       </div>
 
       <div class="field">
-        <label>مفتاح API (يدعم GitHub ghp_ و OpenRouter و Groq و Gemini)</label>
-        <input id="inpApiKey" type="password" dir="ltr" placeholder="ghp_... أو sk-or-... أو gsk_..." />
+        <label>رابط الوسيط السحابي (Cloudflare Worker)</label>
+        <input id="inpWorkerUrl" type="text" dir="ltr" placeholder="https://ofuq-brain.designer7abd.workers.dev" />
       </div>
 
       <div class="field">
@@ -234,11 +234,14 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'ofuq_config_v6';
+  const STORAGE_KEY = 'ofuq_config_v7';
   const MEMORY_KEY = 'ofuq_memories_v1';
+  const DEFAULT_WORKER_URL = 'https://ofuq-brain.designer7abd.workers.dev';
 
-  const defaultConfig = { apiKey: '', silenceMin: 25 };
+  const defaultConfig = { workerUrl: DEFAULT_WORKER_URL, silenceMin: 25 };
   let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
+  if (!config.workerUrl) config.workerUrl = DEFAULT_WORKER_URL;
+
   let memories = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
   let chatHistory = [];
 
@@ -255,7 +258,8 @@
     lookCurrent: { x: 0, y: 0 },
     blinkAmount: 0,
     nextBlink: Date.now() + 2500,
-    nudgeIndex: 0
+    nudgeIndex: 0,
+    lastTouch: 0
   };
 
   const nudgeAngles = [
@@ -504,7 +508,6 @@ ${memText}
 
     requestAnimationFrame(renderHUD);
   }
-  state.lastTouch = 0;
   requestAnimationFrame(renderHUD);
 
   function handlePointer(e) {
@@ -522,7 +525,7 @@ ${memText}
   });
 
   // =========================================================
-  // UNIVERSAL AI ROUTER (GitHub Models + OpenRouter + Groq + Gemini)
+  // CLOUDFLARE WORKER CONNECTION (NO API KEY / NO VPN NEEDED)
   // =========================================================
   let recognition = null;
   let shouldListen = false;
@@ -603,73 +606,22 @@ ${memText}
     chatHistory.push({ role: 'user', content: userText });
     if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
 
-    const key = config.apiKey.trim();
-    let reply = '';
-
     try {
-      let url = '';
-      let model = '';
-      let isOpenAICompat = true;
+      const res = await fetch(config.workerUrl.trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [{ role: 'system', content: buildSystemPrompt() }, ...chatHistory]
+        })
+      });
 
-      if (key.startsWith('ghp_') || key.startsWith('github_pat_')) {
-        url = 'https://models.inference.ai.azure.com/chat/completions';
-        model = 'gpt-4o-mini';
-      } else if (key.startsWith('sk-or-')) {
-        url = 'https://openrouter.ai/api/v1/chat/completions';
-        model = 'meta-llama/llama-3.3-70b-instruct';
-      } else if (key.startsWith('gsk_')) {
-        url = 'https://api.groq.com/openai/v1/chat/completions';
-        model = 'llama-3.3-70b-versatile';
-      } else if (key.startsWith('xai-')) {
-        url = 'https://api.x.ai/v1/chat/completions';
-        model = 'grok-3-mini';
-      } else {
-        isOpenAICompat = false;
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(`خطأ الوسيط: ${data.error || res.status}`);
+        return;
       }
 
-      if (isOpenAICompat) {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${key}`
-          },
-          body: JSON.stringify({
-            model,
-            messages: [{ role: 'system', content: buildSystemPrompt() }, ...chatHistory],
-            temperature: 0.85,
-            max_tokens: 250
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showToast(`خطأ: ${data.error?.message || data.message || res.status}`);
-          return;
-        }
-        reply = data.choices?.[0]?.message?.content || '';
-      } else {
-        const geminiContents = chatHistory.map(m => ({
-          role: m.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: m.content }]
-        }));
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-            contents: geminiContents,
-            generationConfig: { temperature: 0.85, maxOutputTokens: 250 }
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showToast(`خطأ جوجل: ${data.error?.message || res.status}`);
-          return;
-        }
-        reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      }
-
+      let reply = data.reply || '';
       chatHistory.push({ role: 'assistant', content: reply });
 
       const moodMatch = reply.match(/\[(CALM|WITTY|THINKING|SLEEPY)\]/i);
@@ -693,22 +645,17 @@ ${memText}
 
       speakArabic(reply);
     } catch (err) {
-      showToast('تعذر الاتصال — تأكد من الإنترنت أو شغّل VPN');
+      showToast('تعذر الاتصال بالوسيط السحابي — تأكد من الإنترنت');
     }
   }
 
   function connectOfuq() {
-    if (!config.apiKey.trim()) {
-      showToast('ضع مفتاح API في الإعدادات أولاً');
-      openSettings();
-      return;
-    }
     state.connected = true;
     state.lastActivity = Date.now();
     shouldListen = true;
     sfxWake();
     updateStatusUI('online');
-    showToast('أُفُق متصل ويسمعك يا أبو محمد');
+    showToast('أُفُق متصل عبر الوسيط السحابي');
     startSpeechRec();
   }
 
@@ -860,7 +807,7 @@ ${memText}
 
   const modal = document.getElementById('settingsModal');
   function openSettings() {
-    document.getElementById('inpApiKey').value = config.apiKey;
+    document.getElementById('inpWorkerUrl').value = config.workerUrl;
     document.getElementById('inpSilence').value = String(config.silenceMin);
     renderMemories();
     modal.classList.add('open');
@@ -871,7 +818,7 @@ ${memText}
 
   document.getElementById('btnSaveSettings').onclick = () => {
     config = {
-      apiKey: document.getElementById('inpApiKey').value.trim(),
+      workerUrl: document.getElementById('inpWorkerUrl').value.trim() || DEFAULT_WORKER_URL,
       silenceMin: Number(document.getElementById('inpSilence').value)
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));

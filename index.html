@@ -209,7 +209,7 @@
 
       <div class="field">
         <label>رابط الوسيط السحابي (Cloudflare Worker)</label>
-        <input id="inpWorkerUrl" type="text" dir="ltr" placeholder="https://ofuq-brain.designer7abd.workers.dev" />
+        <input id="inpWorkerUrl" type="text" dir="ltr" placeholder="https://lucky-paper-5c6d.designer7abd.workers.dev" />
       </div>
 
       <div class="field">
@@ -234,9 +234,9 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'ofuq_config_v7';
+  const STORAGE_KEY = 'ofuq_config_v8';
   const MEMORY_KEY = 'ofuq_memories_v1';
-  const DEFAULT_WORKER_URL = 'https://ofuq-brain.designer7abd.workers.dev';
+  const DEFAULT_WORKER_URL = 'https://lucky-paper-5c6d.designer7abd.workers.dev';
 
   const defaultConfig = { workerUrl: DEFAULT_WORKER_URL, silenceMin: 25 };
   let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
@@ -249,7 +249,7 @@
     connected: false,
     guestMode: false,
     sleepMode: false,
-    mood: 'CALM',
+    mood: 'CALM', // CALM | WITTY | LAUGH | THINKING | SLEEPY | SURPRISED
     micLevel: 0,
     aiLevel: 0,
     isSpeaking: false,
@@ -259,7 +259,8 @@
     blinkAmount: 0,
     nextBlink: Date.now() + 2500,
     nudgeIndex: 0,
-    lastTouch: 0
+    lastTouch: 0,
+    laughBounce: 0
   };
 
   const nudgeAngles = [
@@ -301,7 +302,14 @@ ${memText}
 - الرزانة والجدية الساخرة (Dry Humor): متزن ورجولي، يُمنع التمايع. فكاهتك ذكية وجدية في ظاهرها وساخرة بلطف في باطنها (مثل: "ارحم حالك وارحمني يا ابن الحلال").
 - اجعل ردودك قصيرة، مركزة، وذات وقع قوي (جملتان إلى ثلاث جمل عادةً).
 - تحدث باللهجة الشامية الطبيعية المهذبة وامزجها بالفصحى الجزلة عند اللزوم.
-- ابدأ كل رد بأحد هذه الوسوم بين قوسين مربعين لتغيير تعبير عينيك: [CALM] أو [WITTY] أو [THINKING] أو [SLEEPY]. وإذا أردت حفظ معلومة مهمة جديدة عن أبو محمد (ولست في وضع الضيف)، أضف بنهاية الرد: [MEM: المعلومة باختصار].`;
+- ابدأ كل رد بأحد هذه الوسوم بين قوسين مربعين لتغيير تعبير عينيك وحركات وجهك:
+  [CALM] للهدوء الطبيعي
+  [LAUGH] لما تمزح أو تضحك أو يكون الموقف مضحك
+  [WITTY] للسخرية الذكية والجدية الساخرة (يرفع حاجبه)
+  [THINKING] للتفكير أو التحليل العميق
+  [SURPRISED] للاندهاش
+  [SLEEPY] للتعب أو آخر الليل
+- وإذا أردت حفظ معلومة مهمة جديدة عن أبو محمد (ولست في وضع الضيف)، أضف بنهاية الرد: [MEM: المعلومة باختصار].`;
   }
 
   let sfxCtx = null;
@@ -324,6 +332,9 @@ ${memText}
   function sfxWake() { playTone(320, 0.22, 'sine', 0.06, 540); setTimeout(() => playTone(640, 0.25, 'sine', 0.04), 110); }
   function sfxSleep() { playTone(440, 0.28, 'sine', 0.05, 210); }
   function sfxGuest(on) { playTone(on ? 480 : 380, 0.2, 'triangle', 0.05, on ? 680 : 500); }
+  function sfxChuckle() {
+    [340, 420, 380].forEach((f, i) => setTimeout(() => playTone(f, 0.09, 'sine', 0.035, f + 60), i * 110));
+  }
 
   const canvas = document.getElementById('hudCanvas');
   const ctx = canvas.getContext('2d');
@@ -341,6 +352,7 @@ ${memText}
   function getAccentRGB() {
     if (state.sleepMode) return [107, 91, 69];
     if (state.guestMode) return [56, 189, 248];
+    if (state.mood === 'LAUGH') return [251, 191, 36]; // ذهبي دافئ مشرق وقت الضحك
     return [229, 169, 60];
   }
   function rgba(rgb, a) { return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`; }
@@ -359,7 +371,7 @@ ${memText}
 
     const tickCount = 72;
     for (let i = 0; i < tickCount; i++) {
-      const ang = (i / tickCount) * Math.PI * 2 + t * 0.015;
+      const ang = (i / tickCount) * Math.PI * 2 + t * (state.mood === 'LAUGH' ? 0.08 : 0.015);
       const major = i % 6 === 0;
       const len = major ? 10 : 4;
       ctx.strokeStyle = rgba(rgb, major ? 0.22 : 0.08);
@@ -373,7 +385,12 @@ ${memText}
 
   function drawEye(x, y, baseR, side, rgb, t, energy) {
     ctx.save();
-    ctx.translate(x, y);
+    // هزة ضحكة خفيفة حية
+    const bounceY = state.mood === 'LAUGH' && !state.sleepMode
+      ? Math.sin(t * 16 + side * 0.4) * (4 + energy * 5)
+      : 0;
+    ctx.translate(x, y + bounceY);
+
     const pulseR = baseR * (1 + energy * 0.14);
     const lookX = state.lookCurrent.x * baseR * 0.28;
     const lookY = state.lookCurrent.y * baseR * 0.22;
@@ -385,7 +402,7 @@ ${memText}
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(0, 0, pulseR * 1.45, 0, Math.PI * 2); ctx.fill();
 
-    const rotSpeed = state.mood === 'THINKING' ? 1.4 : 0.25;
+    const rotSpeed = state.mood === 'THINKING' ? 1.8 : state.mood === 'LAUGH' ? 0.9 : 0.25;
     ctx.strokeStyle = rgba(rgb, 0.45 + energy * 0.35);
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(0, 0, pulseR * 1.06, t * rotSpeed * side, t * rotSpeed * side + Math.PI * 0.65); ctx.stroke();
@@ -397,12 +414,28 @@ ${memText}
     let openRatio = 1 - state.blinkAmount;
     if (state.sleepMode) openRatio = 0.06;
     else if (state.mood === 'SLEEPY') openRatio *= 0.45;
+    else if (state.mood === 'SURPRISED') openRatio = 1.16;
+
+    // رسم قوس الضحكة السعيدة (^ ^) إذا كان يضحك
+    if (state.mood === 'LAUGH' && !state.sleepMode) {
+      ctx.strokeStyle = rgba(rgb, 0.98);
+      ctx.lineWidth = Math.max(4, baseR * 0.16);
+      ctx.lineCap = 'round';
+      ctx.shadowColor = rgba(rgb, 0.75);
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(0, baseR * 0.32, baseR * 0.78, Math.PI * 1.18, Math.PI * 1.82);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+      return;
+    }
 
     ctx.save();
     ctx.beginPath();
     const rx = pulseR * 0.92;
     const ry = Math.max(2, pulseR * 0.88 * openRatio);
-    let tilt = (state.mood === 'WITTY' && !state.sleepMode) ? (side === 1 ? -0.14 : 0.06) : 0;
+    let tilt = (state.mood === 'WITTY' && !state.sleepMode) ? (side === 1 ? -0.18 : 0.08) : 0;
     ctx.rotate(tilt);
     ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     ctx.clip();
@@ -428,8 +461,8 @@ ${memText}
     ctx.moveTo(lookX, lookY - coreR * 0.6); ctx.lineTo(lookX, lookY + coreR * 0.6);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.beginPath(); ctx.arc(lookX - coreR * 0.35, lookY - coreR * 0.35, Math.max(2, coreR * 0.18), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath(); ctx.arc(lookX - coreR * 0.35, lookY - coreR * 0.35, Math.max(2, coreR * 0.2), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
     ctx.save();
@@ -438,13 +471,16 @@ ${memText}
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
 
-    if (!state.sleepMode && (state.mood === 'WITTY' || state.mood === 'THINKING')) {
-      ctx.strokeStyle = rgba(rgb, 0.65);
-      ctx.lineWidth = 2.2;
-      const browOffset = state.mood === 'WITTY' && side === 1 ? -pulseR * 1.18 : -pulseR * 1.05;
+    if (!state.sleepMode && (state.mood === 'WITTY' || state.mood === 'THINKING' || state.mood === 'SURPRISED')) {
+      ctx.strokeStyle = rgba(rgb, 0.72);
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      let browY = -pulseR * 1.12;
+      if (state.mood === 'WITTY' && side === 1) browY = -pulseR * 1.28;
+      if (state.mood === 'SURPRISED') browY = -pulseR * 1.32;
       ctx.beginPath();
-      ctx.moveTo(-rx * 0.7, browOffset);
-      ctx.quadraticCurveTo(0, browOffset - (side === 1 ? 10 : 3), rx * 0.7, browOffset + (side === 1 ? 6 : 0));
+      ctx.moveTo(-rx * 0.7, browY);
+      ctx.quadraticCurveTo(0, browY - (side === 1 ? 12 : 4), rx * 0.7, browY + (state.mood === 'WITTY' && side === 1 ? 8 : 0));
       ctx.stroke();
     }
     ctx.restore();
@@ -457,8 +493,9 @@ ${memText}
     const gap = width / bars;
     for (let i = 0; i < bars; i++) {
       const distCenter = 1 - Math.abs((i - (bars - 1) / 2) / ((bars - 1) / 2));
-      const wave = Math.sin(t * 7 + i * 0.55) * 0.5 + 0.5;
-      const h = state.sleepMode ? 2 : 3 + distCenter * (4 + energy * 42 * (0.4 + 0.6 * wave));
+      const freq = state.mood === 'LAUGH' ? 14 : 7;
+      const wave = Math.sin(t * freq + i * 0.55) * 0.5 + 0.5;
+      const h = state.sleepMode ? 2 : 3 + distCenter * (4 + energy * 46 * (0.4 + 0.6 * wave));
       const bx = cx - width / 2 + i * gap + gap * 0.5;
       ctx.fillStyle = rgba(rgb, 0.25 + distCenter * (0.35 + energy * 0.4));
       ctx.beginPath(); ctx.roundRect(bx - 1.5, y - h / 2, 3, h, 2); ctx.fill();
@@ -484,12 +521,17 @@ ${memText}
     state.lookCurrent.x += (state.lookTarget.x - state.lookCurrent.x) * 0.09;
     state.lookCurrent.y += (state.lookTarget.y - state.lookCurrent.y) * 0.09;
     if (Date.now() - state.lastTouch > 3500) {
-      state.lookTarget.x = Math.sin(t * 0.45) * 0.22;
-      state.lookTarget.y = Math.cos(t * 0.35) * 0.14;
+      if (state.mood === 'THINKING') {
+        state.lookTarget.x = 0.42;
+        state.lookTarget.y = -0.35;
+      } else {
+        state.lookTarget.x = Math.sin(t * 0.45) * 0.22;
+        state.lookTarget.y = Math.cos(t * 0.35) * 0.14;
+      }
     }
 
     if (state.isSpeaking) {
-      state.aiLevel = 0.35 + Math.abs(Math.sin(t * 11)) * 0.55;
+      state.aiLevel = 0.35 + Math.abs(Math.sin(t * 12)) * 0.55;
     } else {
       state.aiLevel *= 0.88;
     }
@@ -525,10 +567,24 @@ ${memText}
   });
 
   // =========================================================
-  // CLOUDFLARE WORKER CONNECTION (NO API KEY / NO VPN NEEDED)
+  // IMPROVED VOICE PICKER (PICKS BEST ARABIC MALE VOICE)
   // =========================================================
   let recognition = null;
   let shouldListen = false;
+
+  function pickBestArabicVoice() {
+    const voices = window.speechSynthesis.getVoices() || [];
+    const arVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+    if (!arVoices.length) return null;
+
+    // أولوية للأصوات الطبيعية عالية الجودة (Edge / Google / Neural)
+    const priority = ['Laith', 'Hamed', 'Shakir', 'Maged', 'Naayf', 'Tarik', 'Bassel', 'Natural', 'Neural', 'Online'];
+    for (const key of priority) {
+      const found = arVoices.find(v => v.name.includes(key));
+      if (found) return found;
+    }
+    return arVoices[0];
+  }
 
   function speakArabic(text) {
     const sub = document.getElementById('subtitleBox');
@@ -538,14 +594,15 @@ ${memText}
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ar-SA';
-    utter.rate = 0.98;
-    utter.pitch = 0.85;
-
-    const voices = window.speechSynthesis.getVoices();
-    const arVoice = voices.find(v => v.lang.startsWith('ar') && (v.name.includes('Male') || v.name.includes('Hamed') || v.name.includes('Naayf') || v.name.includes('Maged')))
-                 || voices.find(v => v.lang.startsWith('ar'));
-    if (arVoice) utter.voice = arVoice;
+    const chosenVoice = pickBestArabicVoice();
+    if (chosenVoice) {
+      utter.voice = chosenVoice;
+      utter.lang = chosenVoice.lang;
+    } else {
+      utter.lang = 'ar-SA';
+    }
+    utter.rate = state.mood === 'LAUGH' ? 1.06 : 0.98;
+    utter.pitch = state.mood === 'LAUGH' ? 0.98 : 0.88;
 
     utter.onstart = () => {
       state.isSpeaking = true;
@@ -554,6 +611,9 @@ ${memText}
     utter.onend = () => {
       state.isSpeaking = false;
       state.lastActivity = Date.now();
+      if (state.mood === 'LAUGH') {
+        setTimeout(() => { if (!state.isSpeaking) { state.mood = 'CALM'; updateModeBadge(); } }, 1800);
+      }
       if (shouldListen && state.connected && !state.sleepMode) setTimeout(startSpeechRec, 250);
     };
     utter.onerror = () => {
@@ -603,6 +663,10 @@ ${memText}
     if (userText.includes('هذا ضيف')) setGuestMode(true, false);
     if (userText.includes('عادت وعدنا')) setGuestMode(false, false);
 
+    // أثناء التفكير يرفع نظرته لفوق
+    state.mood = 'THINKING';
+    updateModeBadge();
+
     chatHistory.push({ role: 'user', content: userText });
     if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
 
@@ -617,6 +681,7 @@ ${memText}
 
       const data = await res.json();
       if (!res.ok) {
+        state.mood = 'CALM'; updateModeBadge();
         showToast(`خطأ الوسيط: ${data.error || res.status}`);
         return;
       }
@@ -624,12 +689,18 @@ ${memText}
       let reply = data.reply || '';
       chatHistory.push({ role: 'assistant', content: reply });
 
-      const moodMatch = reply.match(/\[(CALM|WITTY|THINKING|SLEEPY)\]/i);
+      const moodMatch = reply.match(/\[(CALM|WITTY|LAUGH|THINKING|SURPRISED|SLEEPY)\]/i);
       if (moodMatch) {
         state.mood = moodMatch[1].toUpperCase();
-        updateModeBadge();
         reply = reply.replace(moodMatch[0], '').trim();
+      } else if (reply.includes('ههه') || reply.includes('😂') || reply.includes('ضحك')) {
+        state.mood = 'LAUGH';
+      } else {
+        state.mood = 'CALM';
       }
+      updateModeBadge();
+
+      if (state.mood === 'LAUGH') sfxChuckle();
 
       const memMatch = reply.match(/\[MEM:\s*(.*?)\]/i);
       if (memMatch) {
@@ -645,6 +716,7 @@ ${memText}
 
       speakArabic(reply);
     } catch (err) {
+      state.mood = 'CALM'; updateModeBadge();
       showToast('تعذر الاتصال بالوسيط السحابي — تأكد من الإنترنت');
     }
   }
@@ -655,7 +727,7 @@ ${memText}
     shouldListen = true;
     sfxWake();
     updateStatusUI('online');
-    showToast('أُفُق متصل عبر الوسيط السحابي');
+    showToast('أُفُق متصل وجاهز');
     startSpeechRec();
   }
 

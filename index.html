@@ -30,7 +30,6 @@
       user-select: none;
     }
 
-    /* هالة الإضاءة الخلفية التفاعلية حسب المزاج */
     .ambient-aura {
       position: fixed;
       inset: 0;
@@ -101,7 +100,6 @@
     }
     .icon-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
 
-    /* المسرح الرئيسي للوجه التفاعلي */
     main {
       position: relative;
       z-index: 5;
@@ -148,7 +146,6 @@
       filter: drop-shadow(0 20px 45px rgba(0, 0, 0, 0.65));
     }
 
-    /* فقاعة كلام أفق */
     .subtitle-box {
       width: min(92vw, 560px);
       min-height: 62px;
@@ -166,7 +163,6 @@
       transition: border-color 0.4s ease;
     }
 
-    /* شريط اختبار المشاعر الفوري */
     .emotion-bar {
       display: flex;
       flex-wrap: wrap;
@@ -192,7 +188,6 @@
       background: var(--accent-soft);
     }
 
-    /* شريط الإدخال والمايك */
     footer {
       position: relative;
       z-index: 10;
@@ -260,7 +255,6 @@
     }
     #send-btn:hover { filter: brightness(1.12); transform: scale(1.03); }
 
-    /* نافذة الإعدادات */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -301,9 +295,9 @@
     .modal-actions {
       display: flex;
       gap: 10px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
-    .btn-primary, .btn-secondary {
+    .btn-primary, .btn-secondary, .btn-danger {
       flex: 1;
       font-family: inherit;
       font-weight: 700;
@@ -314,6 +308,13 @@
     }
     .btn-primary { background: var(--accent); color: #050811; }
     .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      width: 100%;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
   </style>
 </head>
 <body>
@@ -335,38 +336,31 @@
     <div class="face-stage">
       <div class="listen-ring" id="listen-ring"></div>
 
-      <!-- الوجه البشري التفاعلي بالكامل بالفيزياء والحركة الحية -->
       <svg id="ofoq-svg" viewBox="0 0 400 400">
         <defs>
-          <!-- تدرج القناع الزجاجي الداكن -->
           <radialGradient id="headGrad" cx="50%" cy="35%" r="65%">
             <stop offset="0%" stop-color="#18233d" />
             <stop offset="65%" stop-color="#0b1020" />
             <stop offset="100%" stop-color="#060812" />
           </radialGradient>
 
-          <!-- توهج القزحية -->
           <radialGradient id="irisGrad" cx="45%" cy="40%" r="55%">
             <stop offset="0%" id="iris-stop-1" stop-color="#9ff7ff" />
             <stop offset="55%" id="iris-stop-2" stop-color="#00d4ff" />
             <stop offset="100%" id="iris-stop-3" stop-color="#005577" />
           </radialGradient>
 
-          <!-- توهج الخدين -->
           <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
             <stop offset="0%" id="blush-stop" stop-color="#ff6b9d" stop-opacity="0.55" />
             <stop offset="100%" stop-color="#ff6b9d" stop-opacity="0" />
           </radialGradient>
 
-          <!-- قص العين اليسرى واليمنى لحركة الجفون الطبيعية -->
           <clipPath id="leftEyeClip">
             <ellipse id="left-eye-clip-shape" cx="138" cy="176" rx="34" ry="27" />
           </clipPath>
           <clipPath id="rightEyeClip">
             <ellipse id="right-eye-clip-shape" cx="262" cy="176" rx="34" ry="27" />
           </clipPath>
-
-          <!-- قص داخل الفم للأسنان والعمق -->
           <clipPath id="mouthClip">
             <path id="mouth-clip-path" d="M 155 268 Q 200 285 245 268 Q 200 285 155 268 Z" />
           </clipPath>
@@ -380,12 +374,9 @@
           </filter>
         </defs>
 
-        <!-- حلقة التفكير الخلفية -->
         <circle id="think-halo" cx="200" cy="200" r="176" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="10 14" opacity="0" />
 
-        <!-- مجموعة الرأس الكاملة (تتنفس، تميل، وترتجف مع المشاعر) -->
         <g id="head-group" transform="translate(0,0)">
-          <!-- إطار الوجه الهندسي الأنيق -->
           <path
             id="face-shell"
             d="M 200 44 C 296 44, 344 108, 342 198 C 340 286, 286 352, 200 356 C 114 352, 60 286, 58 198 C 56 108, 104 44, 200 44 Z"
@@ -395,38 +386,29 @@
             stroke-width="2.5"
           />
 
-          <!-- انعكاس زجاجي علوي يعطي فخامة -->
           <path
             d="M 110 82 Q 200 54 290 82 Q 245 104 200 102 Q 155 104 110 82 Z"
             fill="rgba(255,255,255,0.045)"
           />
 
-          <!-- توهج الخدين عند الضحك أو المزح -->
           <ellipse id="cheek-left" cx="106" cy="222" rx="28" ry="16" fill="url(#blushGrad)" opacity="0" />
           <ellipse id="cheek-right" cx="294" cy="222" rx="28" ry="16" fill="url(#blushGrad)" opacity="0" />
 
-          <!-- العين اليسرى -->
           <g id="left-eye-group">
             <ellipse id="left-eye-bg" cx="138" cy="176" rx="34" ry="27" fill="#060c18" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
             <g clip-path="url(#leftEyeClip)">
-              <!-- مقلة العين والقزحية والبؤبؤ -->
               <g id="left-eyeball">
                 <circle cx="138" cy="176" r="22" fill="url(#irisGrad)" filter="url(#softGlow)" />
                 <circle id="left-pupil" cx="138" cy="176" r="10.5" fill="#04070e" />
-                <!-- لمعتان واقعيتان (سر الحياة في العيون) -->
                 <circle cx="130" cy="168" r="4.6" fill="#ffffff" opacity="0.95" />
                 <circle cx="146" cy="183" r="2.2" fill="#ffffff" opacity="0.65" />
               </g>
-              <!-- الجفن العلوي -->
               <path id="left-upper-lid" d="M 96 132 L 180 132 L 180 148 Q 138 152 96 148 Z" fill="#0d1427" />
-              <!-- الجفن السفلي (يرتفع بالضحك ليعمل ابتسامة حقيقية) -->
               <path id="left-lower-lid" d="M 96 220 L 180 220 L 180 206 Q 138 204 96 206 Z" fill="#0d1427" />
             </g>
-            <!-- دمعة خفيفة عند الحزن -->
             <ellipse id="left-tear" cx="118" cy="202" rx="3.5" ry="6" fill="#60a5fa" opacity="0" filter="url(#softGlow)" />
           </g>
 
-          <!-- العين اليمنى -->
           <g id="right-eye-group">
             <ellipse id="right-eye-bg" cx="262" cy="176" rx="34" ry="27" fill="#060c18" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
             <g clip-path="url(#rightEyeClip)">
@@ -442,20 +424,15 @@
             <ellipse id="right-tear" cx="282" cy="202" rx="3.5" ry="6" fill="#60a5fa" opacity="0" filter="url(#softGlow)" />
           </g>
 
-          <!-- الحاجبان (مستقلان تماماً للغمزة والحزن والغضب والصدمة) -->
           <path id="left-brow" d="M 102 134 Q 138 122 174 132" fill="none" stroke="var(--accent)" stroke-width="6.5" stroke-linecap="round" filter="url(#softGlow)" />
           <path id="right-brow" d="M 226 132 Q 262 122 298 134" fill="none" stroke="var(--accent)" stroke-width="6.5" stroke-linecap="round" filter="url(#softGlow)" />
 
-          <!-- لمحة أنف ناعمة جداً تعطي أبعاد بشرية -->
           <path d="M 197 212 Q 200 222 204 218" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2.5" stroke-linecap="round" />
 
-          <!-- الفم التفاعلي مع الأسنان وحركة النطق الحية -->
           <g id="mouth-group">
             <path id="mouth-fill" d="M 158 268 Q 200 284 242 268 Q 200 284 158 268 Z" fill="#040710" />
             <g clip-path="url(#mouthClip)">
-              <!-- صف أسنان علوي أنيق يظهر وقت الضحك والكلام -->
               <rect id="mouth-teeth" x="155" y="250" width="90" height="14" rx="5" fill="#e6f4ff" opacity="0.92" />
-              <!-- لسان داخلي خفيف يظهر عند الضحك المفتوح -->
               <ellipse id="mouth-tongue" cx="200" cy="296" rx="24" ry="12" fill="#e11d48" opacity="0.7" />
             </g>
             <path id="mouth-outline" d="M 158 268 Q 200 284 242 268 Q 200 284 158 268 Z" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#softGlow)" />
@@ -465,10 +442,9 @@
     </div>
 
     <div class="subtitle-box" id="subtitle">
-      أهلاً يا أبو محمد! جرّب أزرار المشاعر تحت لتشوف التفاعل فوراً، أو افتح الإعدادات ⚙️ وحط رابط السيرفر لنبلّش نحكي.
+      أهلاً يا أبو محمد! اكبس المايك مرة واحدة بيضل شغال ع طول، وبتقدر تقاطعني بأي لحظة.
     </div>
 
-    <!-- أزرار اختبار فورية للمشاعر -->
     <div class="emotion-bar" id="emotion-bar">
       <button class="emo-chip active" data-emo="NEUTRAL">طبيعي</button>
       <button class="emo-chip" data-emo="HAPPY">فرح</button>
@@ -483,28 +459,28 @@
 
   <footer>
     <div class="input-dock">
-      <button class="dock-btn" id="mic-btn" title="احكي بالمايك">🎙️</button>
+      <button class="dock-btn" id="mic-btn" title="محادثة حرة مستمرة">🎙️</button>
       <input type="text" id="text-input" placeholder="احكي أو اكتب لـ أُفُق..." autocomplete="off" />
       <button class="dock-btn" id="send-btn" title="إرسال">➤</button>
     </div>
   </footer>
 
-  <!-- نافذة الإعدادات -->
   <div class="modal-backdrop" id="settings-modal">
     <div class="modal">
       <h2>إعدادات أُفُق</h2>
       <div class="field">
         <label>رابط Cloudflare Worker (بدون شرطة بنهايته)</label>
-        <input type="url" id="worker-url-input" placeholder="https://lucky-paper-5c6d.username.workers.dev" dir="ltr" />
+        <input type="url" id="worker-url-input" placeholder="https://lucky-paper-5c6d.designer7abd.workers.dev" dir="ltr" />
       </div>
       <div class="field">
-        <label>محرك الصوت (مجاني 100%)</label>
+        <label>محرك الصوت</label>
         <select id="voice-mode-select">
-          <option value="cloud">سحابي مجاني عبر Cloudflare (شغال على كل المتصفحات والجوال)</option>
-          <option value="edge">صوت المتصفح / ليث السوري (الأفضل على Microsoft Edge)</option>
+          <option value="cloud">سحابي عبر Cloudflare (ElevenLabs / مجاني)</option>
+          <option value="edge">صوت المتصفح / ليث السوري (Microsoft Edge)</option>
           <option value="mute">صامت (تفاعل بصري ونصي فقط)</option>
         </select>
       </div>
+      <button class="btn-danger" id="clear-memory-btn">مسح ذاكرة المحادثات السابقة</button>
       <div class="modal-actions">
         <button class="btn-primary" id="save-settings-btn">حفظ</button>
         <button class="btn-secondary" id="close-settings-btn">إغلاق</button>
@@ -514,11 +490,25 @@
 
   <script>
     // =========================================================================
-    // 1. الإعدادات والذاكرة
+    // 1. الإعدادات والذاكرة الدائمة
     // =========================================================================
-    let WORKER_URL = localStorage.getItem("ofoq_worker_url") || "";
+    const DEFAULT_WORKER_URL = "https://lucky-paper-5c6d.designer7abd.workers.dev";
+    let WORKER_URL = localStorage.getItem("ofoq_worker_url") || DEFAULT_WORKER_URL;
     let VOICE_MODE = localStorage.getItem("ofoq_voice_mode") || "cloud";
     let chatHistory = [];
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("ofoq_history") || "[]");
+      if (Array.isArray(saved)) chatHistory = saved.slice(-20);
+    } catch {
+      chatHistory = [];
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem("ofoq_history", JSON.stringify(chatHistory.slice(-20)));
+      } catch {}
+    }
 
     const EMOTION_LABELS = {
       NEUTRAL: "طبيعي",
@@ -531,7 +521,6 @@
       THINKING: "عم يفكر...",
     };
 
-    // تعريف فيزياء وتعابير كل شعور بدقة هندسية
     const EMOTION_PRESETS = {
       NEUTRAL: {
         color: "#00e5ff", iris1: "#a5f3fc", iris2: "#00d4ff", iris3: "#005577", blush: 0,
@@ -599,12 +588,10 @@
       }
     };
 
-    // الحالة الحالية والمستهدفة للانتقال السلس (Lerp Physics)
     let currentEmotion = "NEUTRAL";
     let targetState = { ...EMOTION_PRESETS.NEUTRAL };
     let curState = { ...EMOTION_PRESETS.NEUTRAL };
 
-    // متغيرات الحركة التلقائية والرمش وتتبع الماوس وحركة الفم
     let mouseLookX = 0, mouseLookY = 0;
     let blinkAmount = 0;
     let nextBlinkTime = performance.now() + 2600;
@@ -612,15 +599,14 @@
     let blinkPhase = 0;
     let speechMouthOpen = 0;
     let isSpeaking = false;
+    let isProcessing = false;
     let useRealAnalyser = false;
 
-    // Web Audio API للتحليل الحقيقي لتردد الصوت (Real-time Lip-Sync)
     let audioCtx = null;
     let analyser = null;
     let audioDataArray = null;
     let currentAudioSource = null;
 
-    // عناصر الـ DOM
     const headGroup = document.getElementById("head-group");
     const leftEyeball = document.getElementById("left-eyeball");
     const rightEyeball = document.getElementById("right-eyeball");
@@ -650,7 +636,6 @@
       currentEmotion = key;
       targetState = { ...EMOTION_PRESETS[key] };
 
-      // تحديث الألوان العامة والهالة
       document.documentElement.style.setProperty("--accent", targetState.color);
       document.documentElement.style.setProperty("--accent-soft", hexToRgba(targetState.color, 0.2));
       document.getElementById("iris-stop-1").setAttribute("stop-color", targetState.iris1);
@@ -670,7 +655,6 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    // تتبع الماوس أو لمس الشاشة بلطف
     window.addEventListener("pointermove", (e) => {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -691,7 +675,6 @@
         }
       }
 
-      // الرمش الطبيعي العشوائي
       if (!isBlinking && now > nextBlinkTime && currentEmotion !== "SCARED") {
         isBlinking = true;
         blinkPhase = 0;
@@ -706,7 +689,6 @@
         }
       }
 
-      // قياس حركة الفم مع الصوت الحقيقي (Lip-Sync)
       if (isSpeaking) {
         if (useRealAnalyser && analyser && audioDataArray) {
           analyser.getByteFrequencyData(audioDataArray);
@@ -716,7 +698,6 @@
           const targetOpen = Math.min(36, Math.max(2, (avg - 18) * 0.34));
           speechMouthOpen += (targetOpen - speechMouthOpen) * 0.42;
         } else {
-          // نبض كلامي طبيعي عند استخدام صوت Edge / المتصفح
           const wave = Math.abs(Math.sin(t * 15) * 0.6 + Math.sin(t * 23) * 0.4);
           const targetOpen = 5 + wave * 24;
           speechMouthOpen += (targetOpen - speechMouthOpen) * 0.35;
@@ -725,7 +706,6 @@
         speechMouthOpen += (0 - speechMouthOpen) * 0.22;
       }
 
-      // تنفس الرأس + قفزة الضحك + رجفة الخوف
       const breathY = Math.sin(t * 1.9) * 3.5;
       const laughBounce = curState.bounce * Math.abs(Math.sin(t * 11)) * -8;
       const shakeX = curState.shake * (Math.random() - 0.5) * 4.5;
@@ -736,13 +716,11 @@
 
       headGroup.setAttribute("transform", `translate(${headX.toFixed(2)}, ${headY.toFixed(2)}) rotate(${headTilt.toFixed(2)}, 200, 200)`);
 
-      // دوران هالة التفكير
       thinkHalo.setAttribute("opacity", curState.halo.toFixed(2));
       if (curState.halo > 0.02) {
         thinkHalo.setAttribute("transform", `rotate(${(t * 32) % 360}, 200, 200)`);
       }
 
-      // حركة مقلة العين والبؤبؤ (مع رجفة دقيقة بالخوف)
       const pupilJitterX = curState.shake * (Math.random() - 0.5) * 2.4;
       const pupilJitterY = curState.shake * (Math.random() - 0.5) * 2.4;
       const eyeX = curState.lookX + mouseLookX * 0.55 + pupilJitterX;
@@ -754,7 +732,6 @@
       leftPupil.setAttribute("r", pRad.toFixed(2));
       rightPupil.setAttribute("r", pRad.toFixed(2));
 
-      // الجفون العليا والسفلى (ترمش وتضحك وتغمز)
       const lUp = Math.min(1, curState.lUpper + blinkAmount * (1 - curState.lUpper));
       const rUp = Math.min(1, curState.rUpper + blinkAmount * (1 - curState.rUpper));
       const lUpY = 148 + lUp * 56;
@@ -762,7 +739,6 @@
       const lLowY = 206 - curState.lLower * 30;
       const rLowY = 206 - curState.rLower * 30;
 
-      // زاوية ميل الجفن العلوي في الحزن والغضب
       const lLidTilt = curState.lBrowTilt * 0.4;
       const rLidTilt = curState.rBrowTilt * 0.4;
 
@@ -772,13 +748,11 @@
       leftLowerLid.setAttribute("d", `M 96 222 L 180 222 L 180 ${lLowY.toFixed(1)} Q 138 ${(lLowY - curState.lLower * 14).toFixed(1)} 96 ${lLowY.toFixed(1)} Z`);
       rightLowerLid.setAttribute("d", `M 220 222 L 304 222 L 304 ${rLowY.toFixed(1)} Q 262 ${(rLowY - curState.rLower * 14).toFixed(1)} 220 ${rLowY.toFixed(1)} Z`);
 
-      // الحواجب
       const lbY = 132 + curState.lBrowY;
       const rbY = 132 + curState.rBrowY;
       leftBrow.setAttribute("d", `M 102 ${(lbY - curState.lBrowTilt * 0.5).toFixed(1)} Q 138 ${(lbY + curState.lBrowArch).toFixed(1)} 174 ${(lbY + curState.lBrowTilt * 0.5).toFixed(1)}`);
       rightBrow.setAttribute("d", `M 226 ${(rbY - curState.rBrowTilt * 0.5).toFixed(1)} Q 262 ${(rbY + curState.rBrowArch).toFixed(1)} 298 ${(rbY + curState.rBrowTilt * 0.5).toFixed(1)}`);
 
-      // الخدين والدموع
       cheekLeft.setAttribute("opacity", curState.blush.toFixed(2));
       cheekRight.setAttribute("opacity", curState.blush.toFixed(2));
 
@@ -794,7 +768,6 @@
         rightTear.setAttribute("opacity", "0");
       }
 
-      // الفم (يجمع بين تعبير الشعور + حركة الكلام الحية)
       const laughMouthPulse = curState.bounce > 0.7 && !isSpeaking ? Math.abs(Math.sin(t * 11)) * 10 : 0;
       const totalOpen = Math.min(44, Math.max(curState.mOpen + laughMouthPulse, speechMouthOpen));
       const mW = curState.mWidth + (isSpeaking ? Math.sin(t * 9) * 4 : 0);
@@ -821,8 +794,24 @@
     requestAnimationFrame(animate);
 
     // =========================================================================
-    // 3. محرك الصوت المزدوج (سحابي مجاني + صوت ليث Edge تلقائي)
+    // 3. محرك الصوت المزدوج + المقاطعة الفورية (Barge-in)
     // =========================================================================
+    let activeAbortController = null;
+    let currentSpokenNorm = "";
+    let lastSpokeEndTime = 0;
+
+    function normalizeAr(str) {
+      return (str || "")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
     function initAudioContext() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -834,11 +823,20 @@
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    function stopAllSpeech() {
+    function stopAllSpeech(abortPending = true) {
+      if (isSpeaking) lastSpokeEndTime = performance.now();
       isSpeaking = false;
       useRealAnalyser = false;
+      if (abortPending && activeAbortController) {
+        try { activeAbortController.abort(); } catch {}
+        activeAbortController = null;
+        isProcessing = false;
+      }
       if (currentAudioSource) {
-        try { currentAudioSource.stop(); } catch {}
+        try {
+          currentAudioSource.onended = null;
+          currentAudioSource.stop();
+        } catch {}
         currentAudioSource = null;
       }
       if ("speechSynthesis" in window) {
@@ -846,9 +844,10 @@
       }
     }
 
-    async function speakText(text) {
-      stopAllSpeech();
+    async function speakText(text, signal = null) {
+      stopAllSpeech(false);
       if (VOICE_MODE === "mute" || !text) return;
+      currentSpokenNorm = normalizeAr(text);
 
       if (VOICE_MODE === "cloud" && WORKER_URL) {
         try {
@@ -857,11 +856,14 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text }),
+            signal,
           });
           if (!res.ok) throw new Error("TTS failed");
 
           const arrayBuf = await res.arrayBuffer();
+          if (signal?.aborted) return;
           const audioBuf = await audioCtx.decodeAudioData(arrayBuf);
+          if (signal?.aborted) return;
 
           const src = audioCtx.createBufferSource();
           src.buffer = audioBuf;
@@ -876,15 +878,17 @@
             isSpeaking = false;
             useRealAnalyser = false;
             currentAudioSource = null;
+            lastSpokeEndTime = performance.now();
           };
           src.start(0);
           return;
         } catch (err) {
+          if (err.name === "AbortError") return;
           console.warn("تم التحويل لصوت المتصفح الاحتياطي:", err);
         }
       }
 
-      speakWithBrowser(text);
+      if (!signal?.aborted) speakWithBrowser(text);
     }
 
     function speakWithBrowser(text) {
@@ -907,14 +911,20 @@
         useRealAnalyser = false;
         isSpeaking = true;
       };
-      utter.onend = () => { isSpeaking = false; };
-      utter.onerror = () => { isSpeaking = false; };
+      utter.onend = () => {
+        isSpeaking = false;
+        lastSpokeEndTime = performance.now();
+      };
+      utter.onerror = () => {
+        isSpeaking = false;
+        lastSpokeEndTime = performance.now();
+      };
 
       window.speechSynthesis.speak(utter);
     }
 
     // =========================================================================
-    // 4. إرسال الرسائل والتحدث بالمايك
+    // 4. إرسال الرسائل + وضع المحادثة الحرة المستمرة مع المقاطعة
     // =========================================================================
     async function sendMessage(text) {
       const clean = text.trim();
@@ -927,82 +937,192 @@
         return;
       }
 
-      stopAllSpeech();
+      stopAllSpeech(true);
+      const controller = new AbortController();
+      activeAbortController = controller;
+      const { signal } = controller;
+      isProcessing = true;
+
       setEmotion("THINKING");
-      subtitleEl.textContent = "لحظة عم فكّر...";
+      subtitleEl.textContent = `أنت: "${clean}" ... لحظة عم فكّر`;
 
       try {
         const res = await fetch(`${WORKER_URL}/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: clean, history: chatHistory }),
+          signal,
         });
 
         const data = await res.json();
+        if (signal.aborted) return;
         if (!res.ok || data.error) throw new Error(data.error || "خطأ بالاتصال");
 
         chatHistory.push({ role: "user", content: clean });
         chatHistory.push({ role: "assistant", content: data.reply });
         if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+        saveHistory();
 
         setEmotion(data.emotion || "NEUTRAL");
         subtitleEl.textContent = data.reply;
-        await speakText(data.reply);
+        await speakText(data.reply, signal);
       } catch (err) {
+        if (err.name === "AbortError") return;
         setEmotion("SAD");
         subtitleEl.textContent = `صار خطأ صغير: ${err.message}`;
+      } finally {
+        if (activeAbortController === controller) {
+          activeAbortController = null;
+          isProcessing = false;
+        }
       }
     }
 
-    // المايكروفون (التعرف الصوتي باللهجة العربية)
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
+    let isLiveMode = false;
+    let isRecognitionRunning = false;
+    let minResultIndex = 0;
+    let accumulatedFinal = "";
+    let lastInterim = "";
+    let silenceTimer = null;
+
+    const BARGE_WORDS = ["لحظه", "استنى", "استني", "وقف", "اسكت", "افق", "ثانيه", "خلص", "بس"];
     const micBtn = document.getElementById("mic-btn");
     const listenRing = document.getElementById("listen-ring");
+
+    function isLikelyEcho(heardText) {
+      const inEchoWindow = isSpeaking || (performance.now() - lastSpokeEndTime < 900);
+      if (!inEchoWindow || !currentSpokenNorm) return false;
+
+      const normHeard = normalizeAr(heardText);
+      if (!normHeard) return true;
+
+      if (BARGE_WORDS.some((w) => normHeard.includes(w))) return false;
+
+      const words = normHeard.split(" ").filter((w) => w.length >= 2);
+      if (words.length === 0) return true;
+
+      const matched = words.filter((w) => currentSpokenNorm.includes(w)).length;
+      return matched / words.length >= 0.55;
+    }
+
+    function startRecognitionSafe() {
+      if (!recognition || !isLiveMode || isRecognitionRunning) return;
+      try {
+        recognition.start();
+      } catch {}
+    }
+
+    function commitSpokenMessage(resultsLength) {
+      clearTimeout(silenceTimer);
+      silenceTimer = null;
+      const fullText = (accumulatedFinal + " " + lastInterim).trim();
+      accumulatedFinal = "";
+      lastInterim = "";
+      if (typeof resultsLength === "number") minResultIndex = resultsLength;
+
+      if (fullText && !isLikelyEcho(fullText)) {
+        sendMessage(fullText);
+      }
+    }
 
     if (SpeechRec) {
       recognition = new SpeechRec();
       recognition.lang = "ar-SY";
-      recognition.interimResults = false;
+      recognition.continuous = true;
+      recognition.interimResults = true;
 
       recognition.onstart = () => {
-        stopAllSpeech();
+        isRecognitionRunning = true;
+        minResultIndex = 0;
+        accumulatedFinal = "";
+        lastInterim = "";
         micBtn.classList.add("recording");
         listenRing.classList.add("active");
-        subtitleEl.textContent = "سامعك... احكي يا أبو محمد";
-      };
-
-      recognition.onend = () => {
-        micBtn.classList.remove("recording");
-        listenRing.classList.remove("active");
       };
 
       recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById("text-input").value = "";
-        sendMessage(transcript);
+        let freshFinal = "";
+        let interim = "";
+
+        for (let i = Math.max(minResultIndex, e.resultIndex); i < e.results.length; i++) {
+          const chunk = e.results[i][0].transcript;
+          if (e.results[i].isFinal) {
+            freshFinal += chunk + " ";
+            minResultIndex = i + 1;
+          } else {
+            interim += chunk;
+          }
+        }
+
+        const combinedNow = (accumulatedFinal + " " + freshFinal + " " + interim).trim();
+        if (!combinedNow) return;
+
+        if (isLikelyEcho(combinedNow)) return;
+
+        if (isSpeaking || isProcessing) {
+          stopAllSpeech(true);
+          setEmotion("NEUTRAL");
+        }
+
+        if (freshFinal.trim()) accumulatedFinal = (accumulatedFinal + " " + freshFinal).trim();
+        lastInterim = interim.trim();
+
+        const liveDisplay = (accumulatedFinal + " " + lastInterim).trim();
+        if (liveDisplay) {
+          subtitleEl.textContent = `عم اسمعك: ${liveDisplay}`;
+        }
+
+        clearTimeout(silenceTimer);
+        const currentLen = e.results.length;
+        silenceTimer = setTimeout(() => commitSpokenMessage(currentLen), 1250);
       };
 
-      recognition.onerror = () => {
-        micBtn.classList.remove("recording");
-        listenRing.classList.remove("active");
+      recognition.onerror = (e) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          isLiveMode = false;
+          micBtn.classList.remove("recording");
+          listenRing.classList.remove("active");
+          subtitleEl.textContent = "المتصفح ما عنده إذن للمايك، فعّل المايك من شريط العنوان فوق.";
+        }
+      };
+
+      recognition.onend = () => {
+        isRecognitionRunning = false;
+        if (isLiveMode) {
+          setTimeout(startRecognitionSafe, 250);
+        } else {
+          micBtn.classList.remove("recording");
+          listenRing.classList.remove("active");
+        }
       };
     }
 
     micBtn.addEventListener("click", () => {
       initAudioContext();
       if (!recognition) {
-        subtitleEl.textContent = "المتصفح ما بيدعم المايك مباشرة، جرّب Chrome أو Edge أو اكتب كتابة.";
+        subtitleEl.textContent = "المتصفح ما بيدعم المايك مباشرة، جرّب Chrome أو Edge.";
         return;
       }
-      if (micBtn.classList.contains("recording")) {
-        recognition.stop();
+
+      if (isLiveMode) {
+        isLiveMode = false;
+        clearTimeout(silenceTimer);
+        accumulatedFinal = "";
+        lastInterim = "";
+        try { recognition.stop(); } catch {}
+        micBtn.classList.remove("recording");
+        listenRing.classList.remove("active");
+        subtitleEl.textContent = "تم إيقاف المايك. اكبس عليه بأي وقت لنرجع نحكي.";
       } else {
-        recognition.start();
+        isLiveMode = true;
+        stopAllSpeech(true);
+        subtitleEl.textContent = "المايك شغال ع طول هلا... احكي وقاطعني بأي وقت!";
+        startRecognitionSafe();
       }
     });
 
-    // أحداث الإرسال وأزرار اختبار المشاعر
     const textInput = document.getElementById("text-input");
     document.getElementById("send-btn").addEventListener("click", () => {
       initAudioContext();
@@ -1020,9 +1140,8 @@
       }
     });
 
-    document.getElementById("stop-audio-btn").addEventListener("click", stopAllSpeech);
+    document.getElementById("stop-audio-btn").addEventListener("click", () => stopAllSpeech(true));
 
-    // اختبار المشاعر الفوري مع جملة تجريبية
     const DEMO_LINES = {
       NEUTRAL: "حاضر يا أبو محمد، شو المشروع الجاي؟",
       HAPPY: "الله حيّو! هيك الحماس الصح!",
@@ -1044,7 +1163,9 @@
       speakText(DEMO_LINES[emo]);
     });
 
-    // نافذة الإعدادات
+    // =========================================================================
+    // 5. نافذة الإعدادات
+    // =========================================================================
     const modal = document.getElementById("settings-modal");
     const urlInput = document.getElementById("worker-url-input");
     const voiceSelect = document.getElementById("voice-mode-select");
@@ -1057,8 +1178,17 @@
 
     document.getElementById("settings-btn").addEventListener("click", openSettings);
     document.getElementById("close-settings-btn").addEventListener("click", () => modal.classList.remove("open"));
+
+    document.getElementById("clear-memory-btn").addEventListener("click", () => {
+      chatHistory = [];
+      localStorage.removeItem("ofoq_history");
+      modal.classList.remove("open");
+      setEmotion("NEUTRAL");
+      subtitleEl.textContent = "تم مسح ذاكرة المحادثات السابقة وبلشنا صفحة جديدة.";
+    });
+
     document.getElementById("save-settings-btn").addEventListener("click", () => {
-      WORKER_URL = urlInput.value.trim().replace(/\/+$/, "");
+      WORKER_URL = (urlInput.value.trim() || DEFAULT_WORKER_URL).replace(/\/+$/, "");
       VOICE_MODE = voiceSelect.value;
       localStorage.setItem("ofoq_worker_url", WORKER_URL);
       localStorage.setItem("ofoq_voice_mode", VOICE_MODE);
@@ -1067,7 +1197,6 @@
       subtitleEl.textContent = "تم الحفظ يا هندسة! أُفُق جاهز معك هلا.";
     });
 
-    // تحميل أصوات المتصفح مسبقاً
     if ("speechSynthesis" in window) {
       window.speechSynthesis.getVoices();
       window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
